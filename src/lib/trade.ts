@@ -13,6 +13,7 @@ export type DocType = {
 export type TradeDoc = {
   id: string; doc_type: string; number: string; status: string; title: string | null; reference: string | null;
   supplier_id: string | null; customer_id: string | null; parent_id: string | null; root_id: string | null; po_id: string | null; bill_id: string | null;
+  enquiry_id: string | null; quotation_id: string | null; sales_order_id: string | null; delivery_id: string | null; invoice_id: string | null;
   warehouse_id: string | null; currency: string; doc_date: string; due_date: string | null; total: number; notes: string | null;
   data: Record<string, string>; approval_id: string | null; created_by: string | null; issued_at: string | null; completed_at: string | null;
   cancel_reason: string | null; created_at: string;
