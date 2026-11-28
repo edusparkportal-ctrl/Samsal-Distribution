@@ -33,7 +33,7 @@ async function source(): Promise<Source> {
         const res = await fetch(url, { signal: AbortSignal.timeout(8000), cache: "no-store" });
         if (res.ok) {
           const bytes = Buffer.from(await res.arrayBuffer());
-          if (bytes.length > 0 && bytes.length < 12_000_000) src = { bytes, mime: m.mime_type || res.headers.get("content-type") || "image/png", custom: true };
+          if (bytes.length > 0 && bytes.length < 12_000_000) src = { bytes, mime: m?.mime_type || res.headers.get("content-type") || "image/png", custom: true };
         }
       }
     }
