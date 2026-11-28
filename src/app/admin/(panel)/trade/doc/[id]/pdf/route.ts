@@ -20,7 +20,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!d) return new NextResponse("Not found", { status: 404 });
   const [{ data: t }, { data: lines }, { data: sigs }, { data: co }, { data: contacts }, sup, cus, po, bill, parent, by] = await Promise.all([
     sb.from("doc_types").select("name, has_lines, has_prices, party").eq("key", d.doc_type).maybeSingle(),
-    sb.from("trade_doc_lines").select("description, quantity, accepted_qty, unit_price, unit:units(abbreviation)").eq("doc_id", id).order("line_no"),
+    sb.from("trade_doc_lines").select("description, quantity, accepted_qty, unit_price, note, unit:units(abbreviation)").eq("doc_id", id).order("line_no"),
     sb.from("trade_doc_signatures").select("role, signer_name, signed_at").eq("doc_id", id).order("signed_at"),
     sb.from("company_settings").select("registered_name, address_line, city, country, registration_details, tax_pin").eq("id", 1).maybeSingle(),
     sb.from("contact_channels").select("kind, value, is_primary").eq("is_public", true).eq("is_active", true).order("is_primary", { ascending: false }),
@@ -44,7 +44,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     issuedAt: d.issued_at ? stamp(d.issued_at) : null, preparedBy: by.data ? by.data.full_name || by.data.email : null, generatedAt: stamp(new Date().toISOString()),
     company: { legalName: co?.registered_name ?? "SAMSAL Supply & Distribution Limited", address: co?.address_line ?? null, city: co?.city ?? null, country: co?.country ?? null, registrationDetails: co?.registration_details ?? null, taxPin: co?.tax_pin ?? null, phone: pick("phone"), email: pick("email") },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    lines: (lines ?? []).map((l: any) => ({ description: l.description, quantity: Number(l.quantity), accepted: l.accepted_qty == null ? null : Number(l.accepted_qty), unit: one<any>(l.unit)?.abbreviation ?? null, unitPrice: Number(l.unit_price) })),
+    lines: (lines ?? []).map((l: any) => ({ description: l.description, quantity: Number(l.quantity), accepted: l.accepted_qty == null ? null : Number(l.accepted_qty), unit: one<any>(l.unit)?.abbreviation ?? null, unitPrice: Number(l.unit_price), note: l.note })),
     signatures: (sigs ?? []).map((s: { role: string; signer_name: string; signed_at: string }) => ({ role: s.role, name: s.signer_name, at: stamp(s.signed_at) })),
   });
   const safe = String(d.number).replace(/[^A-Za-z0-9._-]/g, "_");

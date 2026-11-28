@@ -25,7 +25,7 @@ export default async function DocPage({ params, searchParams }: { params: Promis
   const types = await loadTypes();
   const type = types.find((t) => t.key === doc.doc_type) as DocType;
   const typeName = new Map(types.map((t) => [t.key, t.name]));
-  const [{ data: lines }, { data: events }, { data: sigs }, { data: chain }, { data: flow }, sup, cus, po, bill, parent] = await Promise.all([
+  const [{ data: lines }, { data: events }, { data: sigs }, { data: chain }, { data: flow }, sup, cus, po, bill, parent, sord, inv, dlv] = await Promise.all([
     sb.from("trade_doc_lines").select("*, unit:units(abbreviation)").eq("doc_id", id).order("line_no"),
     sb.from("trade_doc_events").select("id, at, action, detail, actor:profiles(full_name, email)").eq("doc_id", id).order("at"),
     sb.from("trade_doc_signatures").select("id, role, signer_name, signed_at").eq("doc_id", id).order("signed_at"),
@@ -36,6 +36,9 @@ export default async function DocPage({ params, searchParams }: { params: Promis
     doc.po_id ? sb.from("purchase_orders").select("number, status").eq("id", doc.po_id).maybeSingle() : Promise.resolve({ data: null }),
     doc.bill_id ? sb.from("supplier_bills").select("number, status").eq("id", doc.bill_id).maybeSingle() : Promise.resolve({ data: null }),
     doc.parent_id ? sb.from("trade_docs").select("id, number").eq("id", doc.parent_id).maybeSingle() : Promise.resolve({ data: null }),
+    doc.sales_order_id ? sb.from("sales_orders").select("number, status").eq("id", doc.sales_order_id).maybeSingle() : Promise.resolve({ data: null }),
+    doc.invoice_id ? sb.from("invoices").select("number, status").eq("id", doc.invoice_id).maybeSingle() : Promise.resolve({ data: null }),
+    doc.delivery_id ? sb.from("deliveries").select("number, status").eq("id", doc.delivery_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const canWrite = ctx.isSuper || ctx.has(type.permission as never) || ctx.has("trade.manage");
   const rows = (lines ?? []) as (TradeLine & { unit: { abbreviation: string } | { abbreviation: string }[] | null })[];
@@ -84,12 +87,15 @@ export default async function DocPage({ params, searchParams }: { params: Promis
             {parent.data && <li>Follows <Link className="text-navy underline" href={`/admin/trade/doc/${parent.data.id}`}>{parent.data.number}</Link></li>}
             {po.data && <li>Purchase order <strong>{po.data.number}</strong> ({po.data.status}) · <Link className="underline" href="/admin/procurement/purchase-orders">open</Link></li>}
             {bill.data && <li>Supplier bill <strong>{bill.data.number}</strong> ({bill.data.status}) · <Link className="underline" href="/admin/finance/bills">open</Link></li>}
-            {!parent.data && !po.data && !bill.data && <li className="text-grey-500">Nothing linked yet.</li>}
+            {sord.data && <li>Sales order <strong>{sord.data.number}</strong> ({sord.data.status}) · <Link className="underline" href="/admin/orders">open</Link></li>}
+            {dlv.data && <li>Delivery <strong>{dlv.data.number}</strong> ({dlv.data.status})</li>}
+            {inv.data && <li>Invoice <strong>{inv.data.number}</strong> ({inv.data.status}) · <Link className="underline" href="/admin/finance/invoices">open</Link></li>}
+            {!parent.data && !po.data && !bill.data && !sord.data && !inv.data && !dlv.data && <li className="text-grey-500">Nothing linked yet.</li>}
           </ul>
         </Panel>
       </div>
 
-      {type.has_lines && (
+      {type.has_lines && doc.doc_type !== "customer_statement" && (
         <Panel title="Items" className="mb-6">
           <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-sm">
             <thead><tr className="border-b border-grey-200 text-left text-xs text-grey-500"><th className="py-2 pr-2">#</th><th className="pr-2">Description</th><th className="pr-2 text-right">Qty</th>{type.key === "inspection_report" && <th className="pr-2 text-right">Accepted</th>}{type.has_prices && <><th className="pr-2 text-right">Unit price</th><th className="text-right">Amount</th></>}</tr></thead>
@@ -99,6 +105,14 @@ export default async function DocPage({ params, searchParams }: { params: Promis
                 {type.key === "inspection_report" && <td className="pr-2 text-right">{l.accepted_qty == null ? "-" : qtyFmt(l.accepted_qty)}</td>}
                 {type.has_prices && <><td className="pr-2 text-right">{money(l.unit_price, doc.currency)}</td><td className="text-right">{money(Number(l.quantity) * Number(l.unit_price), doc.currency)}</td></>}</tr>))}</tbody>
           </table></div>
+        </Panel>
+      )}
+
+      {doc.doc_type === "customer_statement" && (
+        <Panel title="Statement" className="mb-6">
+          <table className="w-full min-w-[480px] text-sm"><thead><tr className="border-b border-grey-200 text-left text-xs text-grey-500"><th className="py-2">Entry</th><th className="text-right">Debit</th><th className="text-right">Credit</th></tr></thead>
+            <tbody>{rows.map((l) => <tr key={l.id} className="border-b border-grey-100"><td className="py-2">{l.description}</td><td className="text-right">{l.note === "debit" ? money(l.unit_price, doc.currency) : ""}</td><td className="text-right">{l.note === "credit" ? money(l.unit_price, doc.currency) : ""}</td></tr>)}</tbody></table>
+          <p className="mt-3 text-sm">Closing balance: <strong>{money(Number(doc.data?.closing_balance ?? 0), doc.currency)}</strong></p>
         </Panel>
       )}
 

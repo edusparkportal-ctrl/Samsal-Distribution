@@ -2,6 +2,8 @@
  * Trade documents: shared types and the type-specific fields. The catalogue of document types, their order and
  * permissions lives in the database (doc_types, doc_flow); this file only describes how to show and fill them.
  */
+/** Types whose form asks for a warehouse (stock is held in, taken from or received into it). */
+export const WAREHOUSE_TYPES = ["grn", "stock_reservation", "picking_list", "packing_list", "delivery_note"];
 export const BRAND = { black: "#0B0C0E", blue: "#2E5E8E", blueLight: "#5B8DBE", gold: "#C9A227", goldLight: "#E3C766" } as const;
 
 export type DocType = {
@@ -47,6 +49,18 @@ export const DATA_FIELDS: Record<string, DataField[]> = {
   grn: [{ key: "received_by", label: "Received by" }, { key: "condition_notes", label: "Condition of goods on arrival", kind: "textarea" }],
   inspection_report: [{ key: "result", label: "Overall result", kind: "select", options: ["pass", "partial", "fail"] }, { key: "inspector", label: "Inspector" }, { key: "findings", label: "Findings", kind: "textarea" }],
   supplier_tax_invoice: [{ key: "kra_pin", label: "Supplier KRA PIN" }],
+  customer_enquiry: [{ key: "needed_by", label: "Needed by", kind: "date" }, { key: "delivery_location", label: "Delivery location" }, { key: "message", label: "Customer's message", kind: "textarea" }],
+  sales_quotation: [{ key: "valid_until", label: "Valid until", kind: "date" }, { key: "payment_terms", label: "Payment terms" }, { key: "delivery_terms", label: "Delivery terms" }],
+  customer_lpo: [{ key: "delivery_address", label: "Deliver to", kind: "textarea" }, { key: "payment_terms", label: "Payment terms" }],
+  sales_order: [{ key: "delivery_address", label: "Deliver to", kind: "textarea" }, { key: "requested_date", label: "Requested delivery date", kind: "date" }],
+  stock_reservation: [{ key: "hold_until", label: "Hold until", kind: "date" }],
+  picking_list: [{ key: "picker", label: "Picked by" }, { key: "bin_notes", label: "Where to pick from", kind: "textarea" }],
+  packing_list: [{ key: "packages", label: "Number of packages" }, { key: "packed_by", label: "Packed by" }, { key: "weight", label: "Total weight" }],
+  delivery_note: [{ key: "vehicle_reg", label: "Vehicle registration" }, { key: "driver_name", label: "Driver" }, { key: "delivery_address", label: "Deliver to", kind: "textarea" }],
+  proof_of_delivery: [{ key: "received_by", label: "Received by (full name)", required: true }, { key: "received_on", label: "Received on", kind: "date" }, { key: "condition", label: "Condition of goods on receipt", kind: "textarea" }],
+  etims_invoice: [{ key: "kra_invoice_no", label: "KRA control unit invoice number", required: true }, { key: "cu_serial", label: "Control unit serial number" }, { key: "customer_pin", label: "Customer KRA PIN" }, { key: "vat_rate", label: "VAT rate (%)" }, { key: "qr_payload", label: "QR code text / verification link" }],
+  payment_receipt: [{ key: "payment_reference", label: "Payment reference (M-Pesa code, bank ref, cheque no.)", required: true }, { key: "method", label: "Payment method", kind: "select", options: METHODS }, { key: "paid_on", label: "Date paid", kind: "date" }],
+  customer_statement: [],
 };
 
 export const money = (n: number | string, cur = "KES") => `${cur} ${Number(n).toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

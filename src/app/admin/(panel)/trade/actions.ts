@@ -102,3 +102,16 @@ export async function signDoc(formData: FormData) {
   revalidatePath(DASH, "layout");
   flash(docPath(id), "ok", "Signature recorded.");
 }
+
+export async function buildStatement(formData: FormData) {
+  await requireStaff();
+  const customer = str(formData, "customer_id", 40);
+  const from = dateOrNull(str(formData, "from", 10)), to = dateOrNull(str(formData, "to", 10));
+  const back = `${DASH}/new?type=customer_statement`;
+  if (!isUuid(customer)) flash(back, "error", "Choose the customer.");
+  const sb = await createSupabaseServerClient();
+  const { data, error } = await sb.rpc("trade_build_statement", { p_customer: customer, p_from: from, p_to: to });
+  if (error || typeof data !== "string") flash(back, "error", dbError(error));
+  revalidatePath(DASH, "layout");
+  flash(docPath(data as string), "ok", "Statement prepared from the invoices and payments on record.");
+}

@@ -1,4 +1,4 @@
-import { DATA_FIELDS, type DocType, type TradeDoc, type TradeLine } from "@/lib/trade";
+import { DATA_FIELDS, WAREHOUSE_TYPES, type DocType, type TradeDoc, type TradeLine } from "@/lib/trade";
 import { goldBtn, goldStyle } from "./TradeHeader";
 import { saveDoc } from "./actions";
 
@@ -14,7 +14,7 @@ export function DocForm({ type, doc, lines, parent, suppliers, customers, wareho
   const blanks = Math.max(4, 8 - rows.length);
   const total = rows.length + blanks;
   const showAccepted = type.key === "inspection_report";
-  const showWarehouse = type.key === "grn";
+  const showWarehouse = WAREHOUSE_TYPES.includes(type.key);
   return (
     <form action={saveDoc} className="space-y-6">
       <input type="hidden" name="type" value={type.key} />

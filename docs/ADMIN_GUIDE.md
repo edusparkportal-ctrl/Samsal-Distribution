@@ -167,3 +167,18 @@ Payment Voucher, Payment Confirmation, Supplier Delivery Note, GRN, Inspection R
 - **PDF:** every document downloads as a black, blue and gold PDF. Signatures and every change are kept in the audit trail.
 - **Permissions:** trade.view, trade.procurement, trade.warehouse, trade.finance, trade.quality, trade.approve,
   trade.approve_payment, trade.manage (others are reserved for the sales and tender phases).
+
+### Trade documents: the sales chain
+
+Customer Enquiry, Sales Quotation, Customer PO/LPO, Sales Order, Stock Reservation, Picking List, Packing List, Delivery Note,
+Proof of Delivery, eTIMS Tax Invoice, Payment Receipt, Customer Statement.
+
+- Documents are created for you as the real records progress (switch off under Automation: "Create sales documents as orders
+  progress"): enquiry from a known customer, quotation sent, order placed, delivery in transit or delivered, invoice issued,
+  payment recorded.
+- Issuing a Sales Order creates the order. A Stock Reservation holds stock and cannot hold more than is available. A Delivery Note
+  takes the stock out and carries no prices. A Proof of Delivery needs the receiver's name and marks the delivery delivered.
+- The eTIMS Tax Invoice follows an issued invoice. Enter the KRA control unit invoice number, serial and QR/verification text
+  from eTIMS by hand; the PDF shows the VAT breakdown. (Live KRA connection is a later step.)
+- A Payment Receipt needs the M-Pesa/bank reference and records the payment on the invoice and in the ledger.
+- A Customer Statement is built from issued invoices and recorded payments for a period (Trade documents > New > Customer Statement).

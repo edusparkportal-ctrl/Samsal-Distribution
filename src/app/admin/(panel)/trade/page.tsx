@@ -10,22 +10,32 @@ import { loadTypes } from "./data";
 export const metadata = { title: "Trade documents" };
 export const dynamic = "force-dynamic";
 
+/** Total still owed on bills or invoices in the given statuses (views cannot be embedded, so two small queries). */
+async function owed(sb: Awaited<ReturnType<typeof createSupabaseServerClient>>, table: string, statuses: string[], view: string, idCol: string): Promise<number> {
+  const { data: ids } = await sb.from(table).select("id").in("status", statuses).limit(500);
+  if (!ids?.length) return 0;
+  const { data } = await sb.from(view).select("balance").in(idCol, ids.map((r: { id: string }) => r.id));
+  return (data ?? []).reduce((a: number, r: { balance: number }) => a + Number(r.balance), 0);
+}
+
 export default async function TradeDashboard({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const sp = await searchParams;
   const ctx = await requirePermission("trade.view", "trade");
   const sb = await createSupabaseServerClient();
   const types = await loadTypes();
-  const [{ data: dash }, { data: pending }, { data: recent }, { data: unpaidBills }] = await Promise.all([
+  const [{ data: dash }, { data: pending }, { data: recent }, unpaidBills, unpaidInvoices] = await Promise.all([
     sb.rpc("trade_dashboard"),
     sb.from("trade_docs").select("id, number, doc_type, title, total, currency, created_at").eq("status", "pending_approval").order("created_at").limit(10),
     sb.from("trade_docs").select("id, number, doc_type, title, status, total, currency, created_at").order("created_at", { ascending: false }).limit(12),
-    sb.from("bill_totals").select("balance").gt("balance", 0).limit(500),
+    owed(sb, "supplier_bills", ["approved", "partially_paid"], "bill_totals", "bill_id"),
+    owed(sb, "invoices", ["issued", "partially_paid"], "invoice_totals", "invoice_id"),
   ]);
   const d = (dash ?? {}) as Record<string, number & Record<string, number>>;
   const byType = (d.by_type ?? {}) as unknown as Record<string, number>;
   const typeName = new Map(types.map((t) => [t.key, t.name]));
   const groups = Object.keys(GROUP_LABEL).map((g) => ({ g, items: types.filter((t) => t.module_group === g) })).filter((x) => x.items.length);
-  const outstanding = (unpaidBills ?? []).reduce((a: number, b: { balance: number }) => a + Number(b.balance), 0);
+  const outstanding = unpaidBills;
+  const receivable = unpaidInvoices;
   const chains = Array.from(new Set(types.map((t) => t.chain)));
   return (
     <>
@@ -38,6 +48,7 @@ export default async function TradeDashboard({ searchParams }: { searchParams: P
         <StatCard label="Completed (30 days)" value={Number(d.completed_30d ?? 0)} href="/admin/trade/archive?status=completed" />
         <StatCard label="Payment vouchers unpaid" value={Number(d.unpaid_vouchers ?? 0)} hint={money(Number(d.unpaid_amount ?? 0))} href="/admin/trade/archive?type=payment_voucher&status=issued" />
       </div>
+      {receivable > 0 && <p className="mb-2 text-sm text-grey-500">Customer invoices still to be collected: <strong className="text-navy">{money(receivable)}</strong></p>}
       {outstanding > 0 && <p className="mb-6 text-sm text-grey-500">Supplier bills still to be paid: <strong className="text-navy">{money(outstanding)}</strong></p>}
 
       <div className="mb-6 grid gap-6 lg:grid-cols-2">
