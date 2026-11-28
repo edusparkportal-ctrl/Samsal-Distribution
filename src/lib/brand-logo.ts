@@ -28,7 +28,7 @@ async function source(): Promise<Source> {
       const { data } = await sb.from("company_settings").select("logo:media_assets!company_settings_logo_media_id_fkey(bucket, storage_path, mime_type)").limit(1);
       const row = Array.isArray(data) ? data[0] : null;
       const m = row ? (Array.isArray(row.logo) ? row.logo[0] : row.logo) : null;
-      const url = m ? publicMediaUrl(m) : null;
+      const url = m ? publicMediaUrl({ bucket: m.bucket, storage_path: m.storage_path, alt_text: null }) : null;
       if (url) {
         const res = await fetch(url, { signal: AbortSignal.timeout(8000), cache: "no-store" });
         if (res.ok) {
