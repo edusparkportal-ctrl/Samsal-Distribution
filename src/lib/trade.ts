@@ -13,7 +13,7 @@ export type DocType = {
 export type TradeDoc = {
   id: string; doc_type: string; number: string; status: string; title: string | null; reference: string | null;
   supplier_id: string | null; customer_id: string | null; parent_id: string | null; root_id: string | null; po_id: string | null; bill_id: string | null;
-  enquiry_id: string | null; quotation_id: string | null; sales_order_id: string | null; delivery_id: string | null; invoice_id: string | null;
+  enquiry_id: string | null; quotation_id: string | null; sales_order_id: string | null; delivery_id: string | null; invoice_id: string | null; tender_id?: string | null;
   warehouse_id: string | null; currency: string; doc_date: string; due_date: string | null; total: number; notes: string | null;
   data: Record<string, string>; approval_id: string | null; created_by: string | null; issued_at: string | null; completed_at: string | null;
   cancel_reason: string | null; created_at: string;
@@ -21,6 +21,7 @@ export type TradeDoc = {
 export type TradeLine = {
   id: string; doc_id: string; line_no: number; product_id: string | null; variant_id: string | null; po_item_id: string | null;
   description: string; quantity: number; accepted_qty: number | null; unit_id: string | null; unit_price: number; note: string | null;
+  delivery_date?: string | null; delivered_qty?: number;
 };
 
 export const STATUS_LABEL: Record<string, string> = {
@@ -62,6 +63,10 @@ export const DATA_FIELDS: Record<string, DataField[]> = {
   etims_invoice: [{ key: "kra_invoice_no", label: "KRA control unit invoice number", required: true }, { key: "cu_serial", label: "Control unit serial number" }, { key: "customer_pin", label: "Customer KRA PIN" }, { key: "vat_rate", label: "VAT rate (%)" }, { key: "qr_payload", label: "QR code text / verification link" }],
   payment_receipt: [{ key: "payment_reference", label: "Payment reference (M-Pesa code, bank ref, cheque no.)", required: true }, { key: "method", label: "Payment method", kind: "select", options: METHODS }, { key: "paid_on", label: "Date paid", kind: "date" }],
   customer_statement: [],
+  tender_bid: [{ key: "bid_security", label: "Bid security (type, amount, validity)" }, { key: "validity_days", label: "Bid validity (days)" }, { key: "submission_method", label: "How it is submitted (portal, hand delivery...)" }, { key: "notes_to_evaluators", label: "Pricing notes", kind: "textarea" }],
+  tender_award: [{ key: "outcome", label: "Result", kind: "select", options: ["won", "lost", "cancelled"], required: true }, { key: "award_date", label: "Award date", kind: "date" }, { key: "notes_result", label: "Feedback from the procuring entity", kind: "textarea" }],
+  tender_contract: [{ key: "start_date", label: "Contract start", kind: "date", required: true }, { key: "end_date", label: "Contract end", kind: "date", required: true }, { key: "performance_bond", label: "Performance bond (amount, bank, expiry)" }, { key: "payment_terms", label: "Payment terms" }, { key: "signed_on", label: "Signed on", kind: "date" }],
+  delivery_schedule: [{ key: "delivery_location", label: "Deliver to (location / institution)", kind: "textarea" }, { key: "contact_person", label: "Receiving contact person" }],
   sales_return: [{ key: "invoice_number", label: "Invoice number (e.g. INV-2026-00012)" }, { key: "return_reason", label: "Reason for the return", kind: "textarea" }, { key: "restock", label: "Put the goods back in stock?", kind: "select", options: ["yes", "no"] }, { key: "returned_by", label: "Brought back by" }],
   credit_note: [{ key: "invoice_number", label: "Invoice being credited", required: true }, { key: "vat_rate", label: "VAT rate (%)" }, { key: "reason", label: "Reason for the credit", kind: "textarea" }],
   refund: [{ key: "invoice_number", label: "Invoice being refunded", required: true }, { key: "payment_method", label: "How it is paid", kind: "select", options: ["bank", "mpesa", "cheque", "cash", "other"] }, { key: "payment_reference", label: "Payment reference (bank or M-Pesa)", required: true }, { key: "paid_on", label: "Date paid", kind: "date" }],
@@ -85,7 +90,7 @@ export function readLines(fd: FormData, max = 60) {
     out.push({
       description, quantity: get("l_qty", i) || "0", unit_price: get("l_price", i) || "0",
       variant_id: get("l_var", i) || null, product_id: get("l_prod", i) || null, po_item_id: get("l_po", i) || null,
-      accepted_qty: get("l_acc", i) || null, unit_id: get("l_unit", i) || null, note: get("l_note", i).slice(0, 200) || null,
+      accepted_qty: get("l_acc", i) || null, delivery_date: get("l_date", i) || null, unit_id: get("l_unit", i) || null, note: get("l_note", i).slice(0, 200) || null,
     });
   }
   return out;

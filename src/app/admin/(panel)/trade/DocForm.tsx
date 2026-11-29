@@ -6,8 +6,8 @@ type Opt = { id: string; name: string };
 const input = "w-full rounded border border-grey-300 px-3 py-2 text-sm";
 const label = "mb-1 block text-xs font-medium text-grey-500";
 
-export function DocForm({ type, doc, lines, parent, suppliers, customers, warehouses, variants, units }: {
-  type: DocType; doc?: TradeDoc; lines?: TradeLine[]; parent?: string; suppliers: Opt[]; customers: Opt[]; warehouses: Opt[]; variants: Opt[]; units: Opt[];
+export function DocForm({ type, doc, lines, parent, suppliers, customers, warehouses, variants, units, tenders }: {
+  type: DocType; doc?: TradeDoc; lines?: TradeLine[]; parent?: string; suppliers: Opt[]; customers: Opt[]; warehouses: Opt[]; variants: Opt[]; units: Opt[]; tenders: Opt[];
 }) {
   const fields = DATA_FIELDS[type.key] ?? [];
   const rows = [...(lines ?? [])];
@@ -15,6 +15,8 @@ export function DocForm({ type, doc, lines, parent, suppliers, customers, wareho
   const total = rows.length + blanks;
   const showAccepted = type.key === "inspection_report";
   const showWarehouse = WAREHOUSE_TYPES.includes(type.key);
+  const showTender = type.chain === "tenders";
+  const showDate = type.key === "delivery_schedule";
   return (
     <form action={saveDoc} className="space-y-6">
       <input type="hidden" name="type" value={type.key} />
@@ -34,6 +36,10 @@ export function DocForm({ type, doc, lines, parent, suppliers, customers, wareho
         <label className="text-sm"><span className={label}>Document date</span><input type="date" name="doc_date" defaultValue={doc?.doc_date ?? new Date().toISOString().slice(0, 10)} className={input} /></label>
         <label className="text-sm"><span className={label}>Due / expected date</span><input type="date" name="due_date" defaultValue={doc?.due_date ?? ""} className={input} /></label>
         <label className="text-sm"><span className={label}>Currency</span><input name="currency" defaultValue={doc?.currency ?? "KES"} maxLength={3} className={input} /></label>
+        {showTender && (
+          <label className="text-sm sm:col-span-2"><span className={label}>Tender *</span>
+            <select name="d_tender_id" defaultValue={doc?.data?.tender_id ?? doc?.tender_id ?? ""} className={input}><option value="">Choose the tender (register it under Tenders first)</option>{tenders.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+        )}
         {showWarehouse && (
           <label className="text-sm"><span className={label}>Warehouse</span>
             <select name="warehouse_id" defaultValue={doc?.warehouse_id ?? ""} className={input}><option value="">Choose a warehouse</option>{warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>
@@ -54,7 +60,7 @@ export function DocForm({ type, doc, lines, parent, suppliers, customers, wareho
           <table className="w-full min-w-[760px] text-sm">
             <thead><tr className="text-left text-xs text-grey-500">
               <th className="pb-2 pr-2">Description</th><th className="pb-2 pr-2">Stock item (optional)</th><th className="pb-2 pr-2">Unit</th><th className="pb-2 pr-2">Qty</th>
-              {type.has_prices && <th className="pb-2 pr-2">Unit price</th>}{showAccepted && <th className="pb-2 pr-2">Accepted</th>}
+              {type.has_prices && <th className="pb-2 pr-2">Unit price</th>}{showAccepted && <th className="pb-2 pr-2">Accepted</th>}{showDate && <th className="pb-2 pr-2">Deliver by</th>}
             </tr></thead>
             <tbody>
               {Array.from({ length: total }, (_, i) => {
@@ -68,6 +74,7 @@ export function DocForm({ type, doc, lines, parent, suppliers, customers, wareho
                     <td className="pb-2 pr-2"><input name={`l_qty_${n}`} inputMode="decimal" defaultValue={l?.quantity ?? ""} className={`${input} w-24`} /></td>
                     {type.has_prices && <td className="pb-2 pr-2"><input name={`l_price_${n}`} inputMode="decimal" defaultValue={l?.unit_price ?? ""} className={`${input} w-28`} /></td>}
                     {showAccepted && <td className="pb-2 pr-2"><input name={`l_acc_${n}`} inputMode="decimal" defaultValue={l?.accepted_qty ?? ""} className={`${input} w-24`} /></td>}
+                    {showDate && <td className="pb-2 pr-2"><input type="date" name={`l_date_${n}`} defaultValue={l?.delivery_date ?? ""} className={input} /></td>}
                   </tr>
                 );
               })}

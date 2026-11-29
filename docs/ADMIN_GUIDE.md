@@ -198,3 +198,17 @@ Open **Trade documents > Returns & adjustments**.
   number, or it uses the bill of the same purchase order.
 - **Stock Adjustment:** corrects stock after a count, damage or loss. Needs a reason and approval, and cannot take out more than is in stock.
 - Issued returns documents cannot be cancelled; raise a correcting document instead. Customer statements show credit notes and refunds.
+
+### Trade documents: government and institutional tenders
+
+Register the tender first under **Tenders**, then open **Trade documents > Tender documents**.
+
+- **Tender Bid:** the priced bill of quantities. Choose the tender on the form. It needs director approval; once approved the tender
+  shows "ready". After you hand it in, press **Record submission to the tender**: the tender is marked submitted (or late, if
+  after the deadline).
+- **Tender Award:** record the result (won, lost or cancelled). A won tender needs the award reference and awarded value, and a
+  Tender Contract draft is created for you. A recorded award cannot be cancelled.
+- **Tender Contract:** contract number (as the reference), start and end dates, performance bond. Needs approval, and the tender must
+  be recorded as won. A Delivery Schedule is then created from the contract lines.
+- **Delivery Schedule:** give each line a delivery date, issue it, then record each delivery with **Add**. Late lines show "overdue" and
+  the schedule completes itself when everything is delivered.

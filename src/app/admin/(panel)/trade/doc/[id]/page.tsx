@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/admin/forms";
 import { BRAND, DATA_FIELDS, STATUS_LABEL, STATUS_TONE, money, one, qtyFmt, when, type DocType, type TradeDoc, type TradeLine } from "@/lib/trade";
 import { TradeHeader, blueBtn, blueStyle, goldBtn, goldStyle } from "../../TradeHeader";
-import { cancelDoc, completeDoc, nextDoc, signDoc, submitDoc } from "../../actions";
+import { cancelDoc, completeDoc, nextDoc, recordScheduleDelivery, signDoc, submitDoc, tenderSubmitted } from "../../actions";
 import { loadTypes } from "../../data";
 
 export const metadata = { title: "Trade document" };
@@ -25,7 +25,7 @@ export default async function DocPage({ params, searchParams }: { params: Promis
   const types = await loadTypes();
   const type = types.find((t) => t.key === doc.doc_type) as DocType;
   const typeName = new Map(types.map((t) => [t.key, t.name]));
-  const [{ data: lines }, { data: events }, { data: sigs }, { data: chain }, { data: flow }, sup, cus, po, bill, parent, sord, inv, dlv] = await Promise.all([
+  const [{ data: lines }, { data: events }, { data: sigs }, { data: chain }, { data: flow }, sup, cus, po, bill, parent, sord, inv, dlv, tnd] = await Promise.all([
     sb.from("trade_doc_lines").select("*, unit:units(abbreviation)").eq("doc_id", id).order("line_no"),
     sb.from("trade_doc_events").select("id, at, action, detail, actor:profiles(full_name, email)").eq("doc_id", id).order("at"),
     sb.from("trade_doc_signatures").select("id, role, signer_name, signed_at").eq("doc_id", id).order("signed_at"),
@@ -39,6 +39,7 @@ export default async function DocPage({ params, searchParams }: { params: Promis
     doc.sales_order_id ? sb.from("sales_orders").select("number, status").eq("id", doc.sales_order_id).maybeSingle() : Promise.resolve({ data: null }),
     doc.invoice_id ? sb.from("invoices").select("number, status").eq("id", doc.invoice_id).maybeSingle() : Promise.resolve({ data: null }),
     doc.delivery_id ? sb.from("deliveries").select("number, status").eq("id", doc.delivery_id).maybeSingle() : Promise.resolve({ data: null }),
+    doc.tender_id ? sb.from("tenders").select("reference, title, procuring_entity, bid_status, submission_status, award_outcome, submission_deadline").eq("id", doc.tender_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const canWrite = ctx.isSuper || ctx.has(type.permission as never) || ctx.has("trade.manage");
   const rows = (lines ?? []) as (TradeLine & { unit: { abbreviation: string } | { abbreviation: string }[] | null })[];
@@ -61,7 +62,11 @@ export default async function DocPage({ params, searchParams }: { params: Promis
         {canWrite && ["draft", "rejected"].includes(doc.status) && (
           <form action={submitDoc}><input type="hidden" name="id" value={id} /><button className={goldBtn} style={goldStyle}>{type.approval_subject ? "Submit for approval" : "Issue document"}</button></form>
         )}
-        {canWrite && doc.status === "issued" && (
+        {canWrite && doc.doc_type === "tender_bid" && doc.status === "issued" && (
+          <form action={tenderSubmitted} className="flex items-center gap-2"><input type="hidden" name="id" value={id} />
+            <input type="date" name="on" defaultValue={new Date().toISOString().slice(0, 10)} className={input} /><button className={goldBtn} style={goldStyle}>Record submission to the tender</button></form>
+        )}
+        {canWrite && doc.status === "issued" && doc.doc_type !== "tender_bid" && doc.doc_type !== "delivery_schedule" && (
           <form action={completeDoc}><input type="hidden" name="id" value={id} /><button className={blueBtn} style={blueStyle}>Mark complete</button></form>
         )}
         {canNext && (flow ?? []).map((f: { to_type: string }) => existingNext.has(f.to_type) && children.some((c: { doc_type: string }) => c.doc_type === f.to_type) ? null : (
@@ -89,8 +94,9 @@ export default async function DocPage({ params, searchParams }: { params: Promis
             {bill.data && <li>Supplier bill <strong>{bill.data.number}</strong> ({bill.data.status}) · <Link className="underline" href="/admin/finance/bills">open</Link></li>}
             {sord.data && <li>Sales order <strong>{sord.data.number}</strong> ({sord.data.status}) · <Link className="underline" href="/admin/orders">open</Link></li>}
             {dlv.data && <li>Delivery <strong>{dlv.data.number}</strong> ({dlv.data.status})</li>}
+            {tnd.data && <li>Tender <strong>{tnd.data.reference}</strong>: {tnd.data.title} ({tnd.data.procuring_entity}) · bid {tnd.data.bid_status}, {String(tnd.data.submission_status).replace("_", " ")}, result {tnd.data.award_outcome} · <Link className="underline" href="/admin/tenders">open</Link></li>}
             {inv.data && <li>Invoice <strong>{inv.data.number}</strong> ({inv.data.status}) · <Link className="underline" href="/admin/finance/invoices">open</Link></li>}
-            {!parent.data && !po.data && !bill.data && !sord.data && !inv.data && !dlv.data && <li className="text-grey-500">Nothing linked yet.</li>}
+            {!parent.data && !po.data && !bill.data && !sord.data && !inv.data && !dlv.data && !tnd.data && <li className="text-grey-500">Nothing linked yet.</li>}
           </ul>
         </Panel>
       </div>
@@ -98,11 +104,16 @@ export default async function DocPage({ params, searchParams }: { params: Promis
       {type.has_lines && doc.doc_type !== "customer_statement" && (
         <Panel title="Items" className="mb-6">
           <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-sm">
-            <thead><tr className="border-b border-grey-200 text-left text-xs text-grey-500"><th className="py-2 pr-2">#</th><th className="pr-2">Description</th><th className="pr-2 text-right">Qty</th>{type.key === "inspection_report" && <th className="pr-2 text-right">Accepted</th>}{type.has_prices && <><th className="pr-2 text-right">Unit price</th><th className="text-right">Amount</th></>}</tr></thead>
+            <thead><tr className="border-b border-grey-200 text-left text-xs text-grey-500"><th className="py-2 pr-2">#</th><th className="pr-2">Description</th><th className="pr-2 text-right">Qty</th>{type.key === "inspection_report" && <th className="pr-2 text-right">Accepted</th>}{type.key === "delivery_schedule" && <><th className="pr-2">Deliver by</th><th className="pr-2 text-right">Delivered</th><th>Record delivery</th></>}{type.has_prices && <><th className="pr-2 text-right">Unit price</th><th className="text-right">Amount</th></>}</tr></thead>
             <tbody>{rows.map((l) => (
               <tr key={l.id} className="border-b border-grey-100"><td className="py-2 pr-2">{l.line_no}</td><td className="pr-2">{l.description}{l.variant_id && <span className="ml-1 text-xs text-grey-500">(stock item)</span>}</td>
                 <td className="pr-2 text-right">{qtyFmt(l.quantity)} {one(l.unit)?.abbreviation ?? ""}</td>
                 {type.key === "inspection_report" && <td className="pr-2 text-right">{l.accepted_qty == null ? "-" : qtyFmt(l.accepted_qty)}</td>}
+                {type.key === "delivery_schedule" && <><td className="pr-2">{l.delivery_date ?? "-"}{l.delivery_date && Number(l.delivered_qty ?? 0) < Number(l.quantity) && l.delivery_date < new Date().toISOString().slice(0, 10) && doc.status === "issued" && <span className="ml-1 text-xs font-semibold text-red-600">overdue</span>}</td>
+                  <td className="pr-2 text-right">{qtyFmt(l.delivered_qty ?? 0)} / {qtyFmt(l.quantity)}</td>
+                  <td>{canWrite && doc.status === "issued" && Number(l.delivered_qty ?? 0) < Number(l.quantity) ? (
+                    <form action={recordScheduleDelivery} className="flex gap-1"><input type="hidden" name="id" value={id} /><input type="hidden" name="line" value={l.id} />
+                      <input name="qty" inputMode="decimal" placeholder="Qty" className={`${input} w-20`} /><input name="note" placeholder="Note" className={`${input} w-28`} /><button className={blueBtn} style={blueStyle}>Add</button></form>) : null}</td></>}
                 {type.has_prices && <><td className="pr-2 text-right">{money(l.unit_price, doc.currency)}</td><td className="text-right">{money(Number(l.quantity) * Number(l.unit_price), doc.currency)}</td></>}</tr>))}</tbody>
           </table></div>
         </Panel>

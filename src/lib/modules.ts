@@ -173,6 +173,7 @@ export const ADMIN_MODULES: AdminModuleDef[] = [
       { label: "Purchasing chain", href: "/admin/trade/chain/purchasing", permission: "trade.view" },
       { label: "Sales chain", href: "/admin/trade/chain/sales", permission: "trade.view" },
       { label: "Returns & adjustments", href: "/admin/trade/chain/returns", permission: "trade.view" },
+      { label: "Tender documents", href: "/admin/trade/chain/tenders", permission: "trade.view" },
       { label: "Archive & search", href: "/admin/trade/archive", permission: "trade.view" },
     ],
   },

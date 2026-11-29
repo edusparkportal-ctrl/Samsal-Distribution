@@ -13,6 +13,7 @@ const docPath = (id: string) => `${DASH}/doc/${id}`;
 
 function readData(fd: FormData, type: string) {
   const data: Record<string, string> = {};
+  { const t = str(fd, "d_tender_id", 40); if (isUuid(t)) data.tender_id = t; }
   for (const f of DATA_FIELDS[type] ?? []) { const v = str(fd, `d_${f.key}`, 1500); if (v) data[f.key] = v; }
   return data;
 }
@@ -114,4 +115,27 @@ export async function buildStatement(formData: FormData) {
   if (error || typeof data !== "string") flash(back, "error", dbError(error));
   revalidatePath(DASH, "layout");
   flash(docPath(data as string), "ok", "Statement prepared from the invoices and payments on record.");
+}
+
+export async function tenderSubmitted(formData: FormData) {
+  await requireStaff();
+  const id = str(formData, "id", 40);
+  if (!isUuid(id)) flash(DASH, "error", "Invalid document.");
+  const sb = await createSupabaseServerClient();
+  const { error } = await sb.rpc("trade_tender_submitted", { p_doc: id, p_on: dateOrNull(str(formData, "on", 10)) });
+  if (error) flash(docPath(id), "error", dbError(error));
+  revalidatePath("/admin", "layout");
+  flash(docPath(id), "ok", "Submission recorded on the tender.");
+}
+
+export async function recordScheduleDelivery(formData: FormData) {
+  await requireStaff();
+  const id = str(formData, "id", 40), line = str(formData, "line", 40);
+  if (!isUuid(id) || !isUuid(line)) flash(DASH, "error", "Invalid request.");
+  const qty = Number(str(formData, "qty", 20));
+  const sb = await createSupabaseServerClient();
+  const { error } = await sb.rpc("trade_schedule_record", { p_line: line, p_qty: Number.isFinite(qty) ? qty : 0, p_note: optStr(formData, "note", 200) });
+  if (error) flash(docPath(id), "error", dbError(error));
+  revalidatePath(DASH, "layout");
+  flash(docPath(id), "ok", "Delivery recorded.");
 }

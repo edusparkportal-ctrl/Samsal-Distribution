@@ -9,9 +9,9 @@ export type TradePdfData = {
   logo?: PdfImage | null;
   typeKey: string; typeName: string; number: string; status: string; title: string | null; reference: string | null; docDate: string; dueDate: string | null;
   currency: string; total: number; hasPrices: boolean; hasLines: boolean; notes: string | null; data: Record<string, string>; partyLabel: string | null; partyName: string | null;
-  parentNumber: string | null; poNumber: string | null; billNumber: string | null; issuedAt: string | null; preparedBy: string | null; generatedAt: string;
+  tenderRef?: string | null; parentNumber: string | null; poNumber: string | null; billNumber: string | null; issuedAt: string | null; preparedBy: string | null; generatedAt: string;
   company: { legalName: string; address: string | null; city: string | null; country: string | null; registrationDetails: string | null; taxPin: string | null; phone: string | null; email: string | null };
-  lines: { description: string; quantity: number; accepted: number | null; unit: string | null; unitPrice: number; note?: string | null }[];
+  lines: { description: string; quantity: number; accepted: number | null; unit: string | null; unitPrice: number; note?: string | null; deliveryDate?: string | null; delivered?: number }[];
   signatures: { role: string; name: string; at: string }[];
 };
 
@@ -41,6 +41,7 @@ export function buildTradePdf(d: TradePdfData): Buffer {
   const meta: [string, string][] = [["Status", d.status], ["Date", d.docDate]];
   if (d.dueDate) meta.push(["Due / expected", d.dueDate]);
   if (d.reference) meta.push(["Their ref.", d.reference]);
+  if (d.tenderRef) meta.push(["Tender", d.tenderRef]);
   if (d.parentNumber) meta.push(["Follows", d.parentNumber]);
   if (d.poNumber) meta.push(["Purchase order", d.poNumber]);
   if (d.billNumber) meta.push(["Supplier bill", d.billNumber]);
@@ -68,12 +69,12 @@ export function buildTradePdf(d: TradePdfData): Buffer {
     doc.rect(R - 220, doc.y - 20, 220, 22, BLACK); doc.text(R - 212, doc.y - 14, "BALANCE DUE", 9, true, GOLD);
     doc.text(R - 8, doc.y - 14, money(Number(d.data.closing_balance ?? 0), d.currency), 10.5, true, WHITE, "r"); doc.y -= 28;
   } else if (d.hasLines && d.lines.length) {
-    const showAcc = d.typeKey === "inspection_report";
-    const head = ["No.", "Description", "Unit", "Qty", ...(showAcc ? ["Accepted"] : []), ...(d.hasPrices ? ["Unit price", "Amount"] : [])];
-    const fixed = [26, 44, 52, ...(showAcc ? [58] : []), ...(d.hasPrices ? [74, 84] : [])];
+    const showAcc = d.typeKey === "inspection_report", showSched = d.typeKey === "delivery_schedule";
+    const head = ["No.", "Description", "Unit", "Qty", ...(showAcc ? ["Accepted"] : []), ...(showSched ? ["Deliver by", "Delivered"] : []), ...(d.hasPrices ? ["Unit price", "Amount"] : [])];
+    const fixed = [26, 44, 52, ...(showAcc ? [58] : []), ...(showSched ? [70, 60] : []), ...(d.hasPrices ? [74, 84] : [])];
     const cols = [fixed[0], doc.width - fixed.reduce((a, b) => a + b, 0), ...fixed.slice(1)];
-    const align: ("l" | "r")[] = ["l", "l", "l", "r", ...(showAcc ? (["r"] as const) : []), ...(d.hasPrices ? (["r", "r"] as const) : [])];
-    doc.table(head, d.lines.map((l, i) => [String(i + 1), l.description, l.unit ?? "", qtyFmt(l.quantity), ...(showAcc ? [l.accepted == null ? "-" : qtyFmt(l.accepted)] : []),
+    const align: ("l" | "r")[] = ["l", "l", "l", "r", ...(showAcc ? (["r"] as const) : []), ...(showSched ? (["l", "r"] as const) : []), ...(d.hasPrices ? (["r", "r"] as const) : [])];
+    doc.table(head, d.lines.map((l, i) => [String(i + 1), l.description, l.unit ?? "", qtyFmt(l.quantity), ...(showAcc ? [l.accepted == null ? "-" : qtyFmt(l.accepted)] : []), ...(showSched ? [l.deliveryDate ?? "-", qtyFmt(l.delivered ?? 0)] : []),
       ...(d.hasPrices ? [money(l.unitPrice, d.currency).replace(`${d.currency} `, ""), money(l.quantity * l.unitPrice, d.currency).replace(`${d.currency} `, "")] : [])]), cols, align, 9, [24, 40, 60]);
   }
   if (isVat) {
