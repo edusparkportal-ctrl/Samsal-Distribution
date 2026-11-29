@@ -212,3 +212,10 @@ Register the tender first under **Tenders**, then open **Trade documents > Tende
   be recorded as won. A Delivery Schedule is then created from the contract lines.
 - **Delivery Schedule:** give each line a delivery date, issue it, then record each delivery with **Add**. Late lines show "overdue" and
   the schedule completes itself when everything is delivered.
+
+### Operations dashboard
+
+Trade documents > Operations dashboard is the central view: documents awaiting approval (and how long the oldest has waited), drafts,
+issued and completed work, how much customers owe and how much we owe suppliers (with overdue amounts), credits and refunds,
+progress of each document chain, documents created in the last 14 days, and for tender staff the bid deadlines, awards and
+overdue contract deliveries. Money figures show only to finance and document managers; tender figures only to contract and tender staff.

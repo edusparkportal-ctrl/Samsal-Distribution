@@ -60,6 +60,7 @@ insert into public.units(code,name,abbreviation) values ('bagx','Bag','bag') on 
 insert into public.products(id, slug, name, status) values ('d1000000-0000-0000-0000-000000000001', 'trade-p', 'Trade product', 'published');
 insert into public.product_variants(id, product_id, sku, name) values ('e1000000-0000-0000-0000-000000000001', 'd1000000-0000-0000-0000-000000000001', 'TR-1', 'Trade 1');
 insert into public.warehouses(id,name) values ('a1000000-0000-0000-0000-000000000001','Main');
+update public.modules set enabled = true where key = 'tenders';
 create temp table _t (k text primary key, v uuid);
 grant all on _t to public;
 insert into public.tenders(id, reference, procuring_entity, title, submission_deadline, estimated_cost)
@@ -178,6 +179,19 @@ select tst.as_user('b0000000-0000-0000-0000-000000000004');
 select tst.fails($$select public.trade_create_doc('tender_bid')$$, 'permissions: warehouse staff cannot prepare bids');
 select tst.anon();
 select tst.fails($$select public.trade_schedule_record('00000000-0000-0000-0000-000000000000', 1, null)$$, 'permissions: anonymous visitors cannot record deliveries');
+
+-- central dashboard
+select tst.as_user('b0000000-0000-0000-0000-000000000003');
+select tst.ok((select (public.trade_overview() ->> 'pending_approvals')::int) >= 1, 'dashboard: pending approvals counted (the contracts waiting)');
+select tst.ok((public.trade_overview() -> 'tenders' ->> 'won')::int = 1, 'dashboard: one tender won');
+select tst.ok((public.trade_overview() -> 'tenders' ->> 'lost')::int = 1, 'dashboard: one tender lost');
+select tst.ok(public.trade_overview() -> 'money' is not null, 'dashboard: director sees money figures');
+select tst.ok(jsonb_array_length(public.trade_overview() -> 'activity') = 14, 'dashboard: 14 days of activity');
+select tst.ok((public.trade_overview() -> 'chains' -> 'tenders' ->> 'open') is not null, 'dashboard: tender chain progress');
+select tst.as_user('b0000000-0000-0000-0000-000000000004');
+select tst.ok(public.trade_overview() -> 'money' = 'null'::jsonb or public.trade_overview() ->> 'money' is null, 'dashboard: warehouse staff do not see money figures');
+select tst.anon();
+select tst.fails($$select public.trade_overview()$$, 'dashboard: anonymous visitors refused');
 
 -- ---------------- report ----------------
 select tst.admin();
