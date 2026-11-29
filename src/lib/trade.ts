@@ -3,7 +3,7 @@
  * permissions lives in the database (doc_types, doc_flow); this file only describes how to show and fill them.
  */
 /** Types whose form asks for a warehouse (stock is held in, taken from or received into it). */
-export const WAREHOUSE_TYPES = ["grn", "stock_reservation", "picking_list", "packing_list", "delivery_note"];
+export const WAREHOUSE_TYPES = ["grn", "stock_reservation", "picking_list", "packing_list", "delivery_note", "sales_return", "rejection_report", "stock_adjustment"];
 export const BRAND = { black: "#0B0C0E", blue: "#2E5E8E", blueLight: "#5B8DBE", gold: "#C9A227", goldLight: "#E3C766" } as const;
 
 export type DocType = {
@@ -62,6 +62,12 @@ export const DATA_FIELDS: Record<string, DataField[]> = {
   etims_invoice: [{ key: "kra_invoice_no", label: "KRA control unit invoice number", required: true }, { key: "cu_serial", label: "Control unit serial number" }, { key: "customer_pin", label: "Customer KRA PIN" }, { key: "vat_rate", label: "VAT rate (%)" }, { key: "qr_payload", label: "QR code text / verification link" }],
   payment_receipt: [{ key: "payment_reference", label: "Payment reference (M-Pesa code, bank ref, cheque no.)", required: true }, { key: "method", label: "Payment method", kind: "select", options: METHODS }, { key: "paid_on", label: "Date paid", kind: "date" }],
   customer_statement: [],
+  sales_return: [{ key: "invoice_number", label: "Invoice number (e.g. INV-2026-00012)" }, { key: "return_reason", label: "Reason for the return", kind: "textarea" }, { key: "restock", label: "Put the goods back in stock?", kind: "select", options: ["yes", "no"] }, { key: "returned_by", label: "Brought back by" }],
+  credit_note: [{ key: "invoice_number", label: "Invoice being credited", required: true }, { key: "vat_rate", label: "VAT rate (%)" }, { key: "reason", label: "Reason for the credit", kind: "textarea" }],
+  refund: [{ key: "invoice_number", label: "Invoice being refunded", required: true }, { key: "payment_method", label: "How it is paid", kind: "select", options: ["bank", "mpesa", "cheque", "cash", "other"] }, { key: "payment_reference", label: "Payment reference (bank or M-Pesa)", required: true }, { key: "paid_on", label: "Date paid", kind: "date" }],
+  rejection_report: [{ key: "reason", label: "Why the goods were rejected", kind: "textarea" }, { key: "inspector", label: "Inspector" }, { key: "action", label: "Action agreed with the supplier", kind: "select", options: ["credit", "replace", "return to supplier"] }],
+  debit_note: [{ key: "bill_number", label: "Supplier bill being reduced (e.g. BILL-2026-00004)" }, { key: "vat_rate", label: "VAT rate (%)" }, { key: "reason", label: "Reason for the debit", kind: "textarea" }],
+  stock_adjustment: [{ key: "direction", label: "Stock goes", kind: "select", options: ["increase", "decrease"], required: true }, { key: "reason", label: "Reason (count shortfall, damage, loss, found stock...)", kind: "textarea", required: true }],
 };
 
 export const money = (n: number | string, cur = "KES") => `${cur} ${Number(n).toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

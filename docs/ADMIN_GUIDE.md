@@ -182,3 +182,19 @@ Proof of Delivery, eTIMS Tax Invoice, Payment Receipt, Customer Statement.
   from eTIMS by hand; the PDF shows the VAT breakdown. (Live KRA connection is a later step.)
 - A Payment Receipt needs the M-Pesa/bank reference and records the payment on the invoice and in the ledger.
 - A Customer Statement is built from issued invoices and recorded payments for a period (Trade documents > New > Customer Statement).
+
+### Trade documents: returns, credit and debit notes, refunds, adjustments
+
+Open **Trade documents > Returns & adjustments**.
+
+- **Sales Return Note:** goods a customer sends back. Issuing it puts them back in the warehouse (choose "No" under restock for
+  damaged goods). A Credit Note draft is created for you.
+- **Credit Note:** reduces what the customer owes on an invoice. Enter the invoice number. It needs director approval, cannot be
+  more than the invoice, and when approved the invoice balance drops (it may become a negative balance: money owed back).
+- **Refund:** pays back a customer who has overpaid. It needs the invoice number, payment method and payment reference, finance
+  approval, and cannot be more than the customer is owed. It is posted to the ledger as a "Customer refunds" expense.
+- **Inspection Report -> Rejection Report -> Debit Note:** if goods are rejected at inspection, a Rejection Report is created
+  automatically. Issuing it takes the rejected stock out. The Debit Note (needs approval) reduces the supplier bill; enter the bill
+  number, or it uses the bill of the same purchase order.
+- **Stock Adjustment:** corrects stock after a count, damage or loss. Needs a reason and approval, and cannot take out more than is in stock.
+- Issued returns documents cannot be cancelled; raise a correcting document instead. Customer statements show credit notes and refunds.

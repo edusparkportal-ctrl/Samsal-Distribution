@@ -64,7 +64,7 @@ grant all on _t to public;
 
 -- catalogue
 select tst.count_is($$select count(*) from public.doc_types where chain = 'purchasing'$$, 13, 'catalogue: thirteen purchasing documents');
-select tst.count_is($$select count(*) from public.doc_flow where from_type in (select key from public.doc_types where chain='purchasing')$$, 12, 'catalogue: twelve links in the chain');
+select tst.count_is($$select count(*) from public.doc_flow where from_type in (select key from public.doc_types where chain='purchasing') and to_type in (select key from public.doc_types where chain='purchasing')$$, 12, 'catalogue: twelve links in the chain');
 
 -- access
 select tst.as_user('b0000000-0000-0000-0000-000000000007');

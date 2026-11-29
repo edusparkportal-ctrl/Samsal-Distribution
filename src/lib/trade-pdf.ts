@@ -53,7 +53,7 @@ export function buildTradePdf(d: TradePdfData): Buffer {
   for (const f of fields) { doc.para(f.label, 8, true, BLUE); doc.para(d.data[f.key], 9.5); doc.gap(3); }
   if (fields.length) doc.gap(4);
 
-  const isStatement = d.typeKey === "customer_statement", isEtims = d.typeKey === "etims_invoice";
+  const isStatement = d.typeKey === "customer_statement", isEtims = d.typeKey === "etims_invoice", isVat = isEtims || d.typeKey === "credit_note" || d.typeKey === "debit_note";
   if (isStatement) {
     let bal = 0;
     const rows = d.lines.map((l) => {
@@ -76,7 +76,7 @@ export function buildTradePdf(d: TradePdfData): Buffer {
     doc.table(head, d.lines.map((l, i) => [String(i + 1), l.description, l.unit ?? "", qtyFmt(l.quantity), ...(showAcc ? [l.accepted == null ? "-" : qtyFmt(l.accepted)] : []),
       ...(d.hasPrices ? [money(l.unitPrice, d.currency).replace(`${d.currency} `, ""), money(l.quantity * l.unitPrice, d.currency).replace(`${d.currency} `, "")] : [])]), cols, align, 9, [24, 40, 60]);
   }
-  if (isEtims) {
+  if (isVat) {
     const net = d.lines.reduce((a, l) => a + l.quantity * l.unitPrice, 0), vat = d.total - net, rate = d.data.vat_rate || "16";
     doc.gap(8); doc.ensure(100);
     const bx = R - 220, y0 = doc.y;
@@ -84,9 +84,11 @@ export function buildTradePdf(d: TradePdfData): Buffer {
     doc.text(bx, y0 - 24, `VAT ${rate}%`, 9, false, GREY); doc.text(R, y0 - 24, money(vat, d.currency), 9.5, true, [38, 50, 56], "r");
     doc.rect(bx, y0 - 52, 220, 22, BLACK); doc.text(bx + 8, y0 - 46, "TOTAL (incl. VAT)", 9, true, GOLD); doc.text(R - 8, y0 - 46, money(d.total, d.currency), 10.5, true, WHITE, "r");
     // QR area: the QR code / verification link from eTIMS is entered by hand and printed here
-    doc.text(L, y0 - 10 + 0, "KRA eTIMS verification", 8, true, BLUE);
     let qy = y0 - 24;
-    for (const ln of wrap(d.data.qr_payload || "(QR / verification link not entered)", 150, 8)) { doc.text(L, qy, ln, 8, false, GREY); qy -= 10; }
+    if (isEtims) {
+      doc.text(L, y0 - 10 + 0, "KRA eTIMS verification", 8, true, BLUE);
+      for (const ln of wrap(d.data.qr_payload || "(QR / verification link not entered)", 150, 8)) { doc.text(L, qy, ln, 8, false, GREY); qy -= 10; }
+    }
     doc.y = Math.min(y0 - 62, qy) - 8;
   } else if (d.hasPrices && !isStatement) { doc.gap(8); doc.ensure(30); doc.rect(R - 200, doc.y - 20, 200, 22, BLACK); doc.text(R - 192, doc.y - 14, "TOTAL", 9, true, GOLD); doc.text(R - 8, doc.y - 14, money(d.total, d.currency), 10.5, true, WHITE, "r"); doc.y -= 28; }
   if (d.notes) { doc.gap(6); doc.para("Notes", 8, true, BLUE); doc.para(d.notes, 9.5); }

@@ -35,7 +35,7 @@ export function DocForm({ type, doc, lines, parent, suppliers, customers, wareho
         <label className="text-sm"><span className={label}>Due / expected date</span><input type="date" name="due_date" defaultValue={doc?.due_date ?? ""} className={input} /></label>
         <label className="text-sm"><span className={label}>Currency</span><input name="currency" defaultValue={doc?.currency ?? "KES"} maxLength={3} className={input} /></label>
         {showWarehouse && (
-          <label className="text-sm"><span className={label}>Warehouse received into</span>
+          <label className="text-sm"><span className={label}>Warehouse</span>
             <select name="warehouse_id" defaultValue={doc?.warehouse_id ?? ""} className={input}><option value="">Choose a warehouse</option>{warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>
         )}
         {fields.map((f) => (
