@@ -219,3 +219,15 @@ Trade documents > Operations dashboard is the central view: documents awaiting a
 issued and completed work, how much customers owe and how much we owe suppliers (with overdue amounts), credits and refunds,
 progress of each document chain, documents created in the last 14 days, and for tender staff the bid deadlines, awards and
 overdue contract deliveries. Money figures show only to finance and document managers; tender figures only to contract and tender staff.
+
+### CSV exports: transactions, employees and payroll
+
+Go to **Reports > Export transactions / Export employees / Export payroll** (they appear only for people who have been given the permission).
+
+- **Who can export:** nobody except the super admin, until you assign it. Under **Settings > Roles & permissions** tick
+  **finance.export** (transactions), **people.export** (employee directory) and **people.payroll_export** (payroll records) on the roles you choose.
+  They are three separate permissions, so you can give someone one without the others.
+- Each download asks for a fresh authenticator code and is written to the security log (who, what, how many rows).
+- **Transactions:** choose the period and, if you like, income only or expenses only. **Employees:** all, or by status (salary is not included).
+  **Payroll:** one row per employee per payroll run overlapping the period; cancelled runs are left out.
+- The files open directly in Excel. Cells that begin with = + - or @ are made safe so a spreadsheet can never run them as a formula.

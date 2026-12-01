@@ -197,7 +197,12 @@ export const ADMIN_MODULES: AdminModuleDef[] = [
       { label: "Email outbox", href: "/admin/automation/outbox", permission: "automation.manage" },
     ],
   },
-  { key: "reports", label: "Reports", icon: "chart", items: [{ label: "Reports", href: "/admin/reports", permission: "reports.view" }] },
+  { key: "reports", label: "Reports", icon: "chart", items: [
+    { label: "Reports", href: "/admin/reports", permission: "reports.view" },
+    { label: "Export transactions", href: "/admin/exports#transactions", permission: "finance.export" },
+    { label: "Export employees", href: "/admin/exports#employees", permission: "people.export" },
+    { label: "Export payroll", href: "/admin/exports#payroll", permission: "people.payroll_export" },
+  ] },
   { key: "audit", label: "Activity log", icon: "shield", items: [{ label: "Activity log", href: "/admin/audit", permission: "audit.view" }, { label: "Security", href: "/admin/security", permission: "security.view" }] },
 ];
 
