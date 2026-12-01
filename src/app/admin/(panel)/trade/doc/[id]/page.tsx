@@ -9,6 +9,7 @@ import { BRAND, DATA_FIELDS, STATUS_LABEL, STATUS_TONE, money, one, qtyFmt, when
 import { TradeHeader, blueBtn, blueStyle, goldBtn, goldStyle } from "../../TradeHeader";
 import { cancelDoc, completeDoc, nextDoc, recordScheduleDelivery, signDoc, submitDoc, tenderSubmitted } from "../../actions";
 import { loadTypes } from "../../data";
+import { todayInNairobi } from "@/lib/validation";
 
 export const metadata = { title: "Trade document" };
 export const dynamic = "force-dynamic";
@@ -64,7 +65,7 @@ export default async function DocPage({ params, searchParams }: { params: Promis
         )}
         {canWrite && doc.doc_type === "tender_bid" && doc.status === "issued" && (
           <form action={tenderSubmitted} className="flex items-center gap-2"><input type="hidden" name="id" value={id} />
-            <input type="date" name="on" defaultValue={new Date().toISOString().slice(0, 10)} className={input} /><button className={goldBtn} style={goldStyle}>Record submission to the tender</button></form>
+            <input type="date" name="on" defaultValue={todayInNairobi()} className={input} /><button className={goldBtn} style={goldStyle}>Record submission to the tender</button></form>
         )}
         {canWrite && doc.status === "issued" && doc.doc_type !== "tender_bid" && doc.doc_type !== "delivery_schedule" && (
           <form action={completeDoc}><input type="hidden" name="id" value={id} /><button className={blueBtn} style={blueStyle}>Mark complete</button></form>
@@ -92,7 +93,7 @@ export default async function DocPage({ params, searchParams }: { params: Promis
             {parent.data && <li>Follows <Link className="text-navy underline" href={`/admin/trade/doc/${parent.data.id}`}>{parent.data.number}</Link></li>}
             {po.data && <li>Purchase order <strong>{po.data.number}</strong> ({po.data.status}) · <Link className="underline" href="/admin/procurement/purchase-orders">open</Link></li>}
             {bill.data && <li>Supplier bill <strong>{bill.data.number}</strong> ({bill.data.status}) · <Link className="underline" href="/admin/finance/bills">open</Link></li>}
-            {sord.data && <li>Sales order <strong>{sord.data.number}</strong> ({sord.data.status}) · <Link className="underline" href="/admin/orders">open</Link></li>}
+            {sord.data && <li>Sales order <strong>{sord.data.number}</strong> ({sord.data.status}) · <Link className="underline" href="/admin/orders/sales-orders">open</Link></li>}
             {dlv.data && <li>Delivery <strong>{dlv.data.number}</strong> ({dlv.data.status})</li>}
             {tnd.data && <li>Tender <strong>{tnd.data.reference}</strong>: {tnd.data.title} ({tnd.data.procuring_entity}) · bid {tnd.data.bid_status}, {String(tnd.data.submission_status).replace("_", " ")}, result {tnd.data.award_outcome} · <Link className="underline" href="/admin/tenders">open</Link></li>}
             {inv.data && <li>Invoice <strong>{inv.data.number}</strong> ({inv.data.status}) · <Link className="underline" href="/admin/finance/invoices">open</Link></li>}
@@ -109,7 +110,7 @@ export default async function DocPage({ params, searchParams }: { params: Promis
               <tr key={l.id} className="border-b border-grey-100"><td className="py-2 pr-2">{l.line_no}</td><td className="pr-2">{l.description}{l.variant_id && <span className="ml-1 text-xs text-grey-500">(stock item)</span>}</td>
                 <td className="pr-2 text-right">{qtyFmt(l.quantity)} {one(l.unit)?.abbreviation ?? ""}</td>
                 {type.key === "inspection_report" && <td className="pr-2 text-right">{l.accepted_qty == null ? "-" : qtyFmt(l.accepted_qty)}</td>}
-                {type.key === "delivery_schedule" && <><td className="pr-2">{l.delivery_date ?? "-"}{l.delivery_date && Number(l.delivered_qty ?? 0) < Number(l.quantity) && l.delivery_date < new Date().toISOString().slice(0, 10) && doc.status === "issued" && <span className="ml-1 text-xs font-semibold text-red-600">overdue</span>}</td>
+                {type.key === "delivery_schedule" && <><td className="pr-2">{l.delivery_date ?? "-"}{l.delivery_date && Number(l.delivered_qty ?? 0) < Number(l.quantity) && l.delivery_date < todayInNairobi() && doc.status === "issued" && <span className="ml-1 text-xs font-semibold text-red-600">overdue</span>}</td>
                   <td className="pr-2 text-right">{qtyFmt(l.delivered_qty ?? 0)} / {qtyFmt(l.quantity)}</td>
                   <td>{canWrite && doc.status === "issued" && Number(l.delivered_qty ?? 0) < Number(l.quantity) ? (
                     <form action={recordScheduleDelivery} className="flex gap-1"><input type="hidden" name="id" value={id} /><input type="hidden" name="line" value={l.id} />

@@ -30,7 +30,8 @@ export type InvoiceRow = {
 };
 export type InvoiceDetail = {
   id: string; number: string; status: string; currency: string; issue_date: string | null; due_date: string | null; tax_rate: number; notes: string | null; customer: Party;
-  overdue: boolean; order_id: string | null; order_number: string | null; subtotal: number; tax: number; total: number; paid: number; balance: number;
+  overdue: boolean; order_id: string | null; order_number: string | null; subtotal: number; tax: number; total: number; paid: number; balance: number; credited?: number; refunded?: number;
+  credits?: { number: string; date: string; amount: number }[];
   items: { line_no: number; description: string; quantity: number; unit_price: number; line_total: number }[];
   payments: { paid_on: string; amount: number; method: string; reference: string | null }[];
 };

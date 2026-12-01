@@ -3,13 +3,14 @@ import { PageHeader, Panel, StatCard, Notice } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { buildNav } from "@/lib/modules";
+import { todayInNairobi } from "@/lib/validation";
 
 export const metadata = { title: "Dashboard" };
 
 export default async function Dashboard() {
   const ctx = await requireStaff();
   const sb = await createSupabaseServerClient();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInNairobi();
   const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
   const head = { count: "exact" as const, head: true };
 

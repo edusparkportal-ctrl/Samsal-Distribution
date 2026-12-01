@@ -8,6 +8,7 @@ import { PortalFlash } from "@/components/portal/PortalFlash";
 import { formatMoney, formatQty } from "@/lib/portal/format";
 import type { CartRow, OrderRow } from "@/lib/portal/types";
 import { checkout } from "../actions";
+import { todayInNairobi } from "@/lib/validation";
 
 export const metadata = { title: "Checkout" };
 
@@ -22,7 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   if (problems > 0) redirect("/portal/cart?error=" + encodeURIComponent("Please fix the highlighted lines before checking out."));
   const total = lines.reduce((s, l) => s + Number(l.line_total ?? 0), 0);
   const lastAddress = ((last as OrderRow[] | null) ?? [])[0]?.delivery_address ?? "";
-  const tomorrow = new Date(Date.now() + 24 * 3600 * 1000).toISOString().slice(0, 10);
+  const tomorrow = todayInNairobi(new Date(Date.now() + 24 * 3600 * 1000));
   const key = randomUUID(); // one per page view, so a double tap or a refresh cannot place two orders
 
   return (

@@ -25,7 +25,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
   const [{ data: items }, { data: pays }, { data: tot }, { data: cust }, { data: co }] = await Promise.all([
     sb.from("invoice_items").select("id, line_no, description, quantity, unit_price").eq("invoice_id", id).order("line_no"),
     sb.from("invoice_payments").select("id, paid_on, amount, method, reference").eq("invoice_id", id).order("paid_on"),
-    sb.from("invoice_totals").select("subtotal, tax, total, paid, balance").eq("invoice_id", id).maybeSingle(),
+    sb.from("invoice_totals").select("subtotal, tax, total, paid, balance, credited, refunded").eq("invoice_id", id).maybeSingle(),
     sb.from("customers").select("company_name, contact_name, email, location").eq("id", inv.customer_id).maybeSingle(),
     sb.from("company_settings").select("registered_name, address_line, registration_details").eq("id", 1).maybeSingle(),
   ]);
@@ -73,7 +73,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
                 <tr><td colSpan={3} className="pt-3 pr-3 text-right text-grey-500">Subtotal</td><td className="pt-3 pr-3 text-right">{money(tot?.subtotal, cur)}</td></tr>
                 <tr><td colSpan={3} className="pr-3 text-right text-grey-500">Tax ({Number(inv.tax_rate)}%)</td><td className="pr-3 text-right">{money(tot?.tax, cur)}</td></tr>
                 <tr><td colSpan={3} className="pr-3 text-right font-semibold text-navy">Total</td><td className="pr-3 text-right font-semibold text-navy">{money(tot?.total, cur)}</td></tr>
-                {!draft && inv.status !== "void" && <><tr><td colSpan={3} className="pr-3 text-right text-grey-500">Paid</td><td className="pr-3 text-right">{money(tot?.paid, cur)}</td></tr><tr><td colSpan={3} className="pr-3 text-right font-semibold">Balance due</td><td className="pr-3 text-right font-semibold">{money(tot?.balance, cur)}</td></tr></>}
+                {!draft && inv.status !== "void" && <><tr><td colSpan={3} className="pr-3 text-right text-grey-500">Paid</td><td className="pr-3 text-right">{money(tot?.paid, cur)}</td></tr>{Number(tot?.credited ?? 0) > 0 && <tr><td colSpan={3} className="pr-3 text-right text-grey-500">Credit notes</td><td className="pr-3 text-right">-{money(tot?.credited, cur)}</td></tr>}{Number(tot?.refunded ?? 0) > 0 && <tr><td colSpan={3} className="pr-3 text-right text-grey-500">Refunded</td><td className="pr-3 text-right">{money(tot?.refunded, cur)}</td></tr>}<tr><td colSpan={3} className="pr-3 text-right font-semibold">Balance due</td><td className="pr-3 text-right font-semibold">{money(tot?.balance, cur)}</td></tr></>}
               </tfoot>
             </table>
           </div>

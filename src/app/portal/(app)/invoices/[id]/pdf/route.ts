@@ -29,6 +29,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     customer: inv.customer,
     lines: inv.items.map((x) => ({ description: x.description, quantity: Number(x.quantity), unitPrice: Number(x.unit_price) })),
     payments: inv.payments.map((x) => ({ paidOn: x.paid_on, amount: Number(x.amount), method: x.method, reference: x.reference })),
+    credits: (inv.credits ?? []).map((x) => ({ number: x.number, date: x.date, amount: Number(x.amount) })), refunded: Number(inv.refunded ?? 0),
     notes: inv.notes, paymentInstructions: instr,
   });
   const safe = String(inv.number).replace(/[^A-Za-z0-9._-]/g, "_");

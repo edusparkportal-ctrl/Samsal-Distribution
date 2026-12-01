@@ -5,6 +5,7 @@ import { requirePermission } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { CLOSED_STATUSES, ENQUIRY_STATUSES, isEnquiryStatus, safeSearch, statusMeta } from "@/lib/crm";
 import { isUuid } from "@/lib/admin/forms";
+import { todayInNairobi } from "@/lib/validation";
 
 export const metadata = { title: "Enquiries" };
 const PAGE = 25;
@@ -15,7 +16,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
   const ctx = await requirePermission("enquiries.view", "crm");
   const sb = await createSupabaseServerClient();
   const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInNairobi();
 
   let q = sb
     .from("enquiries")

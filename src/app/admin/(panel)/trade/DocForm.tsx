@@ -1,6 +1,7 @@
 import { DATA_FIELDS, WAREHOUSE_TYPES, type DocType, type TradeDoc, type TradeLine } from "@/lib/trade";
 import { goldBtn, goldStyle } from "./TradeHeader";
 import { saveDoc } from "./actions";
+import { todayInNairobi } from "@/lib/validation";
 
 type Opt = { id: string; name: string };
 const input = "w-full rounded border border-grey-300 px-3 py-2 text-sm";
@@ -33,7 +34,7 @@ export function DocForm({ type, doc, lines, parent, suppliers, customers, wareho
         )}
         <label className="text-sm"><span className={label}>Title / what it is for</span><input name="title" defaultValue={doc?.title ?? ""} maxLength={200} className={input} /></label>
         <label className="text-sm"><span className={label}>The other party&apos;s reference number (optional)</span><input name="reference" defaultValue={doc?.reference ?? ""} maxLength={120} className={input} /></label>
-        <label className="text-sm"><span className={label}>Document date</span><input type="date" name="doc_date" defaultValue={doc?.doc_date ?? new Date().toISOString().slice(0, 10)} className={input} /></label>
+        <label className="text-sm"><span className={label}>Document date</span><input type="date" name="doc_date" defaultValue={doc?.doc_date ?? todayInNairobi()} className={input} /></label>
         <label className="text-sm"><span className={label}>Due / expected date</span><input type="date" name="due_date" defaultValue={doc?.due_date ?? ""} className={input} /></label>
         <label className="text-sm"><span className={label}>Currency</span><input name="currency" defaultValue={doc?.currency ?? "KES"} maxLength={3} className={input} /></label>
         {showTender && (

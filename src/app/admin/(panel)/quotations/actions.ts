@@ -5,6 +5,7 @@ import { checkPermission } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { dbError, flash, isUuid, optStr, str } from "@/lib/admin/forms";
 import { parseLineText } from "@/lib/quotation";
+import { todayInNairobi } from "@/lib/validation";
 
 const LIST = "/admin/quotations";
 const isDate = (v: string | null) => !v || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)));
@@ -31,7 +32,7 @@ export async function createQuotation(fd: FormData) {
   const { data: number, error: nErr } = await sb.rpc("next_quotation_number");
   if (nErr || !number) flash(LIST, "error", dbError(nErr));
   const days = co?.quotation_validity_days ?? 14;
-  const valid = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+  const valid = todayInNairobi(new Date(Date.now() + days * 86400000));
   const { data, error } = await sb.from("quotations").insert({
     number, enquiry_id: enquiryId, customer_id: customerId, currency: co?.currency ?? "KES", valid_until: valid,
     notes: null, prepared_by: auth.ok ? auth.ctx.userId : null,

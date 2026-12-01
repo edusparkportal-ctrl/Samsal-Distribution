@@ -68,6 +68,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               {Number(inv.tax_rate) > 0 && <div className="flex justify-between"><dt className="text-grey-500">Tax ({formatQty(inv.tax_rate)}%)</dt><dd>{formatMoney(inv.tax, inv.currency)}</dd></div>}
               <div className="flex justify-between border-t border-grey-200 pt-1 font-bold text-navy"><dt>Total</dt><dd>{formatMoney(inv.total, inv.currency)}</dd></div>
               {Number(inv.paid) > 0 && <div className="flex justify-between"><dt className="text-grey-500">Paid</dt><dd>{formatMoney(inv.paid, inv.currency)}</dd></div>}
+              {Number(inv.credited ?? 0) > 0 && <div className="flex justify-between"><dt className="text-grey-500">Credit notes</dt><dd>-{formatMoney(inv.credited ?? 0, inv.currency)}</dd></div>}
+              {Number(inv.refunded ?? 0) > 0 && <div className="flex justify-between"><dt className="text-grey-500">Refunded to you</dt><dd>{formatMoney(inv.refunded ?? 0, inv.currency)}</dd></div>}
               <div className="flex justify-between font-bold text-navy"><dt>Balance due</dt><dd>{formatMoney(inv.balance, inv.currency)}</dd></div>
             </dl>
             {inv.notes && <p className="mt-4 whitespace-pre-line text-sm text-charcoal">{inv.notes}</p>}

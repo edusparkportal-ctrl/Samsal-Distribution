@@ -9,6 +9,7 @@ export type InvoicePdfData = {
   customer: { company: string | null; contact: string | null; email: string | null; phone: string | null; location: string | null };
   lines: { description: string; quantity: number; unitPrice: number }[];
   payments: { paidOn: string; amount: number; method: string; reference: string | null }[];
+  credits?: { number: string; date: string; amount: number }[]; refunded?: number;
   notes: string | null; paymentInstructions: string | null;
 };
 
@@ -55,8 +56,11 @@ export function buildInvoicePdf(d: InvoicePdfData): Buffer {
   if (d.taxRatePercent > 0) row(`Tax (${d.taxRatePercent}%)`, money(t.tax, d.currency));
   doc.gap(2); doc.rule(doc.y - 6, NAVY);
   row("Total", money(t.total, d.currency), true);
+  const credited = Math.round((d.credits ?? []).reduce((s, c) => s + c.amount, 0) * 100) / 100, refunded = Math.round((d.refunded ?? 0) * 100) / 100;
   if (paid > 0) row("Paid", money(paid, d.currency));
-  row("Balance due", money(Math.max(Math.round((t.total - paid) * 100) / 100, 0), d.currency), true);
+  if (credited > 0) row("Credit notes", "-" + money(credited, d.currency));
+  if (refunded > 0) row("Refunded", money(refunded, d.currency));
+  row("Balance due", money(Math.max(Math.round((t.total - paid - credited + refunded) * 100) / 100, 0), d.currency), true);
   doc.gap(14);
 
   if (d.payments.length) {

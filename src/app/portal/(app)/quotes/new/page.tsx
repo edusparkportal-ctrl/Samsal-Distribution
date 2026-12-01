@@ -5,6 +5,7 @@ import { PageHeader, Panel } from "@/components/admin/ui";
 import { PortalFlash } from "@/components/portal/PortalFlash";
 import type { CartRow } from "@/lib/portal/types";
 import { requestQuote } from "../actions";
+import { todayInNairobi } from "@/lib/validation";
 
 export const metadata = { title: "Request a quotation" };
 const ROWS = 8;
@@ -23,7 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
     const id = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sp.product ?? "") ? sp.product! : null;
     prefill = [{ id, name: String(sp.name ?? "").slice(0, 150), qty: "" }];
   }
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInNairobi();
   return (
     <>
       <p className="mb-4 text-sm"><Link href="/portal/quotes" className="font-semibold text-teal-dark underline underline-offset-2">← Quotations</Link></p>
