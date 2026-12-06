@@ -31,5 +31,8 @@ echo "$TT_OUT" | grep -E "^ *[0-9]+ *\| *[0-9]+ *$|passed|FAIL" || true
 echo "== migrations + data exports suite"; reset
 EX_OUT=$($P -f supabase/tests/exports.test.sql 2>&1) || { echo "$EX_OUT" | grep -E "ERROR|FAIL|TESTS FAILED"; echo "DATA EXPORTS SUITE FAILED"; exit 1; }
 echo "$EX_OUT" | grep -E "^ *[0-9]+ *\| *[0-9]+ *$|passed|FAIL" || true
+echo "== migrations + expenses suite"; reset
+XP_OUT=$($P -f supabase/tests/expenses.test.sql 2>&1) || { echo "$XP_OUT" | grep -E "ERROR|FAIL|TESTS FAILED"; echo "EXPENSES SUITE FAILED"; exit 1; }
+echo "$XP_OUT" | grep -E "^ *[0-9]+ *\| *[0-9]+ *$|passed|FAIL" || true
 echo "== migrations + seed (twice) + seed tests"; reset; $P -f supabase/seed.sql; $P -f supabase/seed.sql; $P -f supabase/tests/seed.test.sql
 echo "ALL DATABASE TESTS PASSED"

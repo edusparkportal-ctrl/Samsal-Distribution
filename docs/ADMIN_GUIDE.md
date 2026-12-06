@@ -231,3 +231,64 @@ Go to **Reports > Export transactions / Export employees / Export payroll** (the
 - **Transactions:** choose the period and, if you like, income only or expenses only. **Employees:** all, or by status (salary is not included).
   **Payroll:** one row per employee per payroll run overlapping the period; cancelled runs are left out.
 - The files open directly in Excel. Cells that begin with = + - or @ are made safe so a spreadsheet can never run them as a formula.
+
+## Expenses
+
+The Expenses module (menu: **Expenses**) records every business expense and makes sure none is approved or paid without a clear, scanned, **signed and stamped PDF**.
+
+### The three statuses
+Every expense carries three separate statuses, shown as badges:
+
+| Status | Values | Who moves it |
+|---|---|---|
+| **Approval** | Draft → Awaiting approval → Approved / Rejected / Cancelled | The approvers named in the approval policy |
+| **Document** | No document → Uploaded → Awaiting verification → Verified / Rejected / Correction requested | The verifier (`expenses.verify`) |
+| **Payment** | Unpaid → Payment awaiting approval → Payment approved → Paid | Payment approvers, then whoever records the payment |
+
+### Recording an expense
+1. **Record an expense**: choose the type (standard, employee reimbursement or petty cash), date, category, department, amount, payment method, payee, reference and description. It is saved as a draft.
+2. On the expense page, **upload the PDF** and tick the confirmation that it is clear, scanned, signed and stamped. Only PDFs up to 15 MB are accepted, and the file is checked to be a real PDF. The system cannot judge whether a stamp is genuine; that is the verifier's job.
+3. **Submit.** The details lock. The document goes to the verification queue and the expense to the approvers.
+
+### Verification (Document verification menu)
+The verifier opens the PDF (a new tab, through a link that lasts 60 seconds) and chooses one of three actions. Each needs a fresh authenticator code:
+- **Verify**: the document is good.
+- **Request a correction** or **Reject**: a reason of at least 10 characters is mandatory, and the person who recorded the expense sees it. The expense returns to draft so a corrected PDF can be uploaded as a new version, then submitted again.
+
+Nobody can verify, approve, or record the payment of an expense they recorded. An expense cannot be approved until its document is verified, and a payment cannot be requested until the expense is approved **and** verified.
+
+### Documents are never overwritten
+Each upload is a numbered version with its SHA-256 fingerprint. Earlier versions stay. After submission nothing can be replaced; the verifier must request a correction first. The storage bucket is private, has no delete or replace permission, and every opening or download is written to the audit trail.
+
+### Approval limits
+Limits are normal approval policies (**Approvals → Policies**), subjects "exp_txn" (expense) and "exp_payment" (payment). The defaults: under KES 50,000 one approval; KES 50,000 and above, an approver (`expenses.approve`) then a senior approver (`expenses.approve_senior`). Change the amounts and steps there.
+
+### Budgets and alerts
+**Budgets** can be set for a department, a category, or both, over a period. Spending counts approved expenses; submitted ones show as pending. People holding `expenses.budgets` (and the department head) are alerted when the warning level is passed and again at 100%. Set a budget to **Stop** to refuse submissions that would exceed it.
+
+### Petty cash, recurring expenses, reimbursements, suppliers
+- **Petty cash**: funds are topped up (with the source noted) and drawn down only when a petty-cash expense is paid. A cash count records any difference as an adjustment with an explanation.
+- **Recurring expenses**: each day a draft expense is created for anything due and its owner is told to upload the PDF. Nothing is approved or paid automatically.
+- **Employee reimbursements**: record an expense of type "Employee reimbursement" for the employee. They cannot approve or pay their own. (The older **Finance → Expense claims** screen is unchanged and still works.)
+- **Supplier payments**: totals approved, paid, owed and overdue for each payee.
+
+### Reports
+**Reports** gives a period and department/category/status filter, with **PDF** and **Excel** downloads (summary by department and category, plus every expense). Each download needs `expenses.reports` and a fresh authenticator code, and is logged. Paid expenses are posted to the Finance ledger automatically.
+
+### Permissions
+None is assigned to any role by default; assign them under **Settings → Roles & permissions**. Super administrators hold all of them.
+
+| Permission | Lets the holder |
+|---|---|
+| `expenses.view` | See every expense, the dashboard and supplier payments |
+| `expenses.record` | Record expenses, upload PDFs, submit (sees their own) |
+| `expenses.verify` | Verify, reject or send back documents |
+| `expenses.approve` / `expenses.approve_senior` | Approve expenses and payments (first / senior step) |
+| `expenses.pay` / `expenses.pay_approve` | Request and record payments / approve payments |
+| `expenses.petty` | Manage petty cash |
+| `expenses.budgets` | See budgets and receive budget alerts |
+| `expenses.settings` | Manage categories, budgets and recurring expenses |
+| `expenses.reports` | Download reports |
+| `expenses.audit` | Read the full event trail |
+
+People who approve or pay but do not hold `expenses.view` reach an expense from the link in their approvals inbox. A single super administrator cannot approve their own expenses; keep a second approver.

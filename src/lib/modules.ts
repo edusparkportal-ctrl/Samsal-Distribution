@@ -17,7 +17,7 @@ import type { Permission } from "@/lib/auth/permissions";
 
 export type ModuleKey =
   | "website" | "crm" | "quotations" | "suppliers" | "procurement"
-  | "inventory" | "orders" | "portal" | "trade" | "tenders" | "hr" | "people" | "finance" | "approvals" | "automation" | "reports" | "audit";
+  | "inventory" | "orders" | "portal" | "trade" | "tenders" | "hr" | "people" | "finance" | "expenses" | "approvals" | "automation" | "reports" | "audit";
 
 export type NavIcon =
   | "globe" | "building" | "users" | "share" | "home" | "package" | "tag" | "wrench" | "factory" | "image" | "search" | "megaphone" | "file"
@@ -165,6 +165,24 @@ export const ADMIN_MODULES: AdminModuleDef[] = [
     ],
   },
   {
+    key: "expenses",
+    label: "Expenses",
+    icon: "wallet",
+    items: [
+      { label: "Dashboard", href: "/admin/expenses", permission: "expenses.view" },
+      { label: "Record an expense", href: "/admin/expenses/new", permission: "expenses.record" },
+      { label: "Register", href: "/admin/expenses/register", permission: "expenses.record" },
+      { label: "Document verification", href: "/admin/expenses/verify", permission: "expenses.verify" },
+      { label: "Petty cash", href: "/admin/expenses/petty", permission: "expenses.petty" },
+      { label: "Supplier payments", href: "/admin/expenses/suppliers", permission: "expenses.view" },
+      { label: "Budgets", href: "/admin/expenses/budgets", permission: "expenses.budgets" },
+      { label: "Recurring expenses", href: "/admin/expenses/recurring", permission: "expenses.settings" },
+      { label: "Categories", href: "/admin/expenses/categories", permission: "expenses.settings" },
+      { label: "Reports", href: "/admin/expenses/reports", permission: "expenses.reports" },
+      { label: "Audit trail", href: "/admin/expenses/audit", permission: "expenses.audit" },
+    ],
+  },
+  {
     key: "trade",
     label: "Trade documents",
     icon: "filetext",
@@ -218,7 +236,7 @@ export const DEPARTMENTS: DepartmentDef[] = [
   { key: "sales", label: "Sales & Customers", icon: "inbox", modules: ["crm", "quotations", "orders", "portal"] },
   { key: "supply", label: "Procurement & Supply", icon: "truck", modules: ["suppliers", "procurement", "trade", "inventory", "tenders"] },
   { key: "people", label: "Human Resources", icon: "userplus", modules: ["people", "hr"] },
-  { key: "finance", label: "Finance", icon: "wallet", modules: ["finance"] },
+  { key: "finance", label: "Finance", icon: "wallet", modules: ["finance", "expenses"] },
   { key: "marketing", label: "Website & Marketing", icon: "globe", modules: ["website"] },
   { key: "management", label: "Management", icon: "shield", modules: ["approvals", "automation", "reports", "audit"] },
 ];
