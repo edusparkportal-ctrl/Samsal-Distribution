@@ -1,6 +1,6 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -9,6 +9,7 @@ import { safeNext } from "@/lib/auth/safe-redirect";
 import { site } from "@/config/site";
 import { clientIp as ipFrom } from "@/lib/security/request";
 import { logSecurityEvent } from "@/lib/security/events";
+import { IDLE_COOKIE } from "@/lib/security/idle";
 
 export type AuthState = { error?: string; message?: string };
 
@@ -75,5 +76,16 @@ export async function signOut() {
     const supabase = await createSupabaseServerClient();
     await supabase.auth.signOut();
   }
+  (await cookies()).set(IDLE_COOKIE, "", { path: "/admin", maxAge: 0 });
   redirect("/admin/login");
+}
+
+/** Called by the browser after 5 minutes without activity: ends this device's session only. */
+export async function idleSignOut() {
+  if (isSupabaseConfigured()) {
+    const supabase = await createSupabaseServerClient();
+    await supabase.auth.signOut({ scope: "local" });
+  }
+  (await cookies()).set(IDLE_COOKIE, "", { path: "/admin", maxAge: 0 });
+  redirect("/admin/login?reason=idle");
 }

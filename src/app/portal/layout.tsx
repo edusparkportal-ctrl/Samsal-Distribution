@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: { default: "Customer portal", template: "%s | SAMSAL portal" },
   manifest: PWA.portal.manifest,
   appleWebApp: { capable: true, title: PWA.portal.short, statusBarStyle: "black-translucent" },
-  icons: { apple: "/icons/portal-192.png" },
+  icons: { apple: "/pwa/icon/portal-192.png" },
 };
 
 export default function PortalLayout({ children }: { children: ReactNode }) {

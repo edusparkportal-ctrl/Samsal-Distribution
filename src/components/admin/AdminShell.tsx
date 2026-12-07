@@ -11,6 +11,7 @@ import {
 import { Logo } from "@/components/Logo";
 import InstallApp from "@/components/InstallApp";
 import NavProgress from "@/components/NavProgress";
+import IdleGuard from "./IdleGuard";
 import { signOut } from "@/app/admin/login/actions";
 import type { NavIcon } from "@/lib/modules";
 
@@ -109,6 +110,7 @@ export function AdminShell({ nav, user, unread = 0, approvals = 0, children }: {
   return (
     <div className="min-h-screen bg-grey">
       <NavProgress />
+      <IdleGuard />
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden h-dvh w-64 overflow-hidden bg-navy lg:block">{sidebar}</aside>
 

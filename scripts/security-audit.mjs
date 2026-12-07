@@ -40,7 +40,7 @@ const src = walk(join(root, "src")).filter((f) => /\.(ts|tsx|mjs)$/.test(f));
 // ---- R1: server actions ------------------------------------------------------------------
 const GUARDS = /\b(requireStaff|requirePermission|requireStepUp|checkPermission|checkStepUp|getSession|signedInUser|requireCustomer)\s*\(/;
 // Public by design: they authenticate the person (or are the sign-in flow itself).
-const PUBLIC_ACTIONS = new Set(["src/app/admin/login/actions.ts:signIn", "src/app/admin/login/actions.ts:requestPasswordReset", "src/app/admin/login/actions.ts:signOut",
+const PUBLIC_ACTIONS = new Set(["src/app/admin/login/actions.ts:signIn", "src/app/admin/login/actions.ts:requestPasswordReset", "src/app/admin/login/actions.ts:signOut", "src/app/admin/login/actions.ts:idleSignOut",
   "src/app/admin/forgot-password/actions.ts:requestPasswordReset",
   // Customer portal sign-in flow: authenticate the person, rate limited. setPortalPassword verifies the session user itself.
   "src/app/portal/(auth)/actions.ts:portalSignIn", "src/app/portal/(auth)/actions.ts:registerCustomer", "src/app/portal/(auth)/actions.ts:requestPortalReset",
@@ -71,6 +71,7 @@ const PUBLIC_ROUTES = {
   "src/app/api/automation/dispatch/route.ts": "scheduler: CRON_SECRET bearer, constant-time compare",
   "src/app/pwa/admin.webmanifest/route.ts": "static public app manifest: no input, no data",
   "src/app/pwa/portal.webmanifest/route.ts": "static public app manifest: no input, no data",
+  "src/app/pwa/icon/[name]/route.ts": "public app icons: allow-listed file names only, built from the public logo, cached",
   "src/app/brand/logo/route.ts": "public company logo: no input, serves only the uploaded public-bucket image (or the built-in logo), cached",
   "src/app/auth/confirm/route.ts": "email link: allow-listed types, rate limited, safeNext",
   "src/app/api/mpesa/callback/[token]/route.ts": "Safaricom callback: secret path token (constant-time), 20KB cap, success confirmed by our own STK Query, applied once in the database",

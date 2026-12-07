@@ -86,3 +86,29 @@ export function placeLogo(doc: { image: (x: number, y: number, w: number, h: num
   doc.image(doc.left, doc.y - hh, w, hh, img);
   return w;
 }
+
+/**
+ * Square app icon (PWA / home screen) made from the company logo, centred on white. Uses the logo uploaded under
+ * Website > Company, so changing the logo changes the app icons too. `maskable` leaves extra margin for round crops;
+ * `band` adds a navy strip so the staff app is told apart from the customer app.
+ */
+export async function appIcon(size: number, maskable: boolean, band: boolean): Promise<Buffer> {
+  const s = await source();
+  let r = isPng(s.bytes) ? decodePng(s.bytes) : null;
+  if (!r) r = decodePng((await builtIn()).bytes);
+  const out = Buffer.alloc(size * size * 4, 255);
+  if (r) {
+    const box = Math.round(size * (maskable ? 0.56 : 0.76));
+    const t = shrink(r, Math.max(1, Math.min(box, Math.round((box * r.width) / r.height))));
+    const ox = Math.floor((size - t.width) / 2), oy = Math.floor((size - t.height) / 2);
+    for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) {
+      const i = (y * t.width + x) * 4, a = t.rgba[i + 3] / 255, o = ((oy + y) * size + ox + x) * 4;
+      if (o < 0 || o >= out.length) continue;
+      for (let k = 0; k < 3; k++) out[o + k] = Math.round(t.rgba[i + k] * a + 255 * (1 - a));
+    }
+  }
+  if (band && !maskable) {
+    for (let y = size - Math.round(size * 0.07); y < size; y++) for (let x = 0; x < size; x++) { const o = (y * size + x) * 4; out[o] = 20; out[o + 1] = 45; out[o + 2] = 78; }
+  }
+  return encodePng({ width: size, height: size, rgba: out });
+}

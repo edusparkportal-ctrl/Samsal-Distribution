@@ -12,6 +12,7 @@ export const dynamic = "force-dynamic";
 
 const NOTICES: Record<string, string> = {
   pending: "Your account is signed in but has not been given access yet. Ask a Super Administrator to activate it and assign a role.",
+  idle: "You were signed out after 5 minutes of inactivity, to keep the system safe. Sign in again to continue.",
   link: "That link is invalid or has expired. Request a new one.",
   security_setup: "The admin area is waiting for a security update to the database (multi-factor authentication). Ask the person who manages the system to apply the latest database migrations, then try again.",
 };

@@ -38,9 +38,9 @@ export function manifestFor(app: PwaApp) {
     lang: "en-KE",
     categories: ["business", "productivity"],
     icons: [
-      { src: `/icons/${app}-192.png`, sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: `/icons/${app}-512.png`, sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: `/icons/${app}-maskable-512.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: `/pwa/icon/${app}-192.png`, sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: `/pwa/icon/${app}-512.png`, sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: `/pwa/icon/${app}-maskable-512.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts:
       app === "admin"

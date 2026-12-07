@@ -18,7 +18,7 @@ export async function updateSession(request: NextRequest, requestHeaders?: Heade
   };
   let response = forward();
   const env = supabasePublicEnv();
-  if (!env) return { response, user: null, configured: false as const };
+  if (!env) return { response, user: null, configured: false as const, endSession: async () => response };
 
   const supabase = createServerClient(env.url, env.anonKey, {
     cookies: {
@@ -36,5 +36,10 @@ export async function updateSession(request: NextRequest, requestHeaders?: Heade
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  return { response, user, configured: true as const };
+  /** Ends this device's session (cookies cleared on the returned response). Other devices stay signed in. */
+  const endSession = async () => {
+    await supabase.auth.signOut({ scope: "local" });
+    return response;
+  };
+  return { response, user, configured: true as const, endSession };
 }

@@ -1,9 +1,9 @@
 /* SAMSAL installable-app service worker.
  * Deliberately minimal and safe for a system that shows private data:
  *  - it NEVER caches pages, API responses or documents (nothing private is stored on the device by us);
- *  - it only keeps the offline notice and the app icons, so the app opens with a clear message when there is no connection. */
-const CACHE = "samsal-app-v1";
-const SHELL = ["/offline.html", "/icons/admin-192.png", "/icons/portal-192.png"];
+ *  - it only keeps the offline notice, so the app opens with a clear message when there is no connection. */
+const CACHE = "samsal-app-v2";
+const SHELL = ["/offline.html"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

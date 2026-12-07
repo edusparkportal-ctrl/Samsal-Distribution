@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
+import { IDLE_COOKIE, IDLE_GRACE_MS, IDLE_MS } from "@/lib/security/idle";
 import { buildCsp, cspHeaderName, newNonce } from "@/lib/security/csp.mjs";
 
 /**
@@ -26,7 +27,7 @@ export async function middleware(request: NextRequest) {
   requestHeaders.set("x-pathname", pathname);
   requestHeaders.set("content-security-policy", csp); // Next.js reads the nonce from here
 
-  const { response, user, configured } = await updateSession(request, requestHeaders);
+  const { response, user, configured, endSession } = await updateSession(request, requestHeaders);
 
   response.headers.set(cspHeaderName(reportOnly), csp);
   // Never let search engines or caches keep admin or portal pages.
@@ -47,6 +48,28 @@ export async function middleware(request: NextRequest) {
     const url = new URL(loginPath, request.url);
     if (pathname !== "/admin" && pathname !== "/portal") url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
+  }
+
+  // Admin inactivity limit (server side): 5 minutes without a request that a person made. Background prefetches do not count.
+  // The cookie holds "<last activity ms>.<sign-in time ms>"; a different sign-in time means a fresh login, which restarts the clock.
+  if (user && !portal && !isPublic) {
+    const now = Date.now();
+    const stamp = String(user.last_sign_in_at ? Date.parse(user.last_sign_in_at) || 0 : 0);
+    const raw = request.cookies.get(IDLE_COOKIE)?.value ?? "";
+    const [tsText, signedIn] = raw.split(".");
+    const ts = Number(tsText);
+    if (raw && signedIn === stamp && Number.isFinite(ts) && now - ts > IDLE_MS + IDLE_GRACE_MS) {
+      const ended = await endSession();
+      const out = NextResponse.redirect(new URL("/admin/login?reason=idle", request.url));
+      for (const c of ended.cookies.getAll()) out.cookies.set(c);
+      out.cookies.set(IDLE_COOKIE, "", { path: "/admin", maxAge: 0 });
+      out.headers.set("Cache-Control", "private, no-store");
+      return out;
+    }
+    const prefetch = request.headers.has("next-router-prefetch") || request.headers.get("purpose") === "prefetch";
+    if (!prefetch) {
+      response.cookies.set(IDLE_COOKIE, `${now}.${stamp}`, { path: "/admin", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 30 });
+    }
   }
   return response;
 }

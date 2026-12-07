@@ -301,3 +301,11 @@ SAMSAL has two installable apps. They are the same secure website, opened in its
 - **Customer app**: customers use **Get the Customer App** in the website footer (or on the portal sign-in page), which opens `/portal/install`.
 
 Notes: both apps need an internet connection; offline they show a "You are offline" notice. Nothing private is stored on the device by the app (pages and documents are never cached), and signing in still requires the same password and authenticator code. Staff should lock their phone and sign out on shared computers. If the apps ever need to appear in the Google Play or Apple App Store, the same apps can be wrapped later; that is a separate step.
+
+## Automatic sign-out (5 minutes of inactivity)
+
+Every administrator is signed out automatically after 5 minutes without activity. A "Still there?" warning appears for the last 60 seconds; pressing **Stay signed in** (or simply using the page) keeps the session. Typing in a long form counts as activity. The rule is enforced on the server as well as in the browser, so closing the tab or locking the phone does not keep the session open: the next visit after 5 idle minutes asks for sign-in again. Only that device is signed out; other devices are not affected.
+
+## App icons
+
+The app icons (home screen / install) are built automatically from the logo uploaded under Website > Company, so changing the logo changes the icons. Installed apps may take a while, or a reinstall, to show a new icon.

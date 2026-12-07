@@ -6,7 +6,7 @@ import { PWA } from "@/lib/pwa";
 export const metadata: Metadata = {
   manifest: PWA.admin.manifest,
   appleWebApp: { capable: true, title: PWA.admin.short, statusBarStyle: "black-translucent" },
-  icons: { apple: "/icons/admin-192.png" },
+  icons: { apple: "/pwa/icon/admin-192.png" },
 };
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
