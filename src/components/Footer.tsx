@@ -45,6 +45,11 @@ export function Footer({ content }: { content: SiteContent }) {
               </Link>
             </li>
             <li>
+              <Link href="/portal/install" className="hover:text-white">
+                Get the Customer App
+              </Link>
+            </li>
+            <li>
               <Link href={quoteHref} className="font-semibold text-amber hover:text-amber-dark">
                 Request a Quote
               </Link>

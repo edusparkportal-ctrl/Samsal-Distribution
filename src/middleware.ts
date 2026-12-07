@@ -12,7 +12,7 @@ import { buildCsp, cspHeaderName, newNonce } from "@/lib/security/csp.mjs";
  */
 const PUBLIC_ADMIN_PATHS = ["/admin/login", "/admin/forgot-password"];
 // The customer portal is a separate area with its own sign-in. Customers never use /admin.
-const PUBLIC_PORTAL_PATHS = ["/portal/login", "/portal/register", "/portal/forgot-password"];
+const PUBLIC_PORTAL_PATHS = ["/portal/login", "/portal/register", "/portal/forgot-password", "/portal/install"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

@@ -292,3 +292,12 @@ None is assigned to any role by default; assign them under **Settings → Roles 
 | `expenses.audit` | Read the full event trail |
 
 People who approve or pay but do not hold `expenses.view` reach an expense from the link in their approvals inbox. A single super administrator cannot approve their own expenses; keep a second approver.
+
+## Installing the apps (phone or computer)
+
+SAMSAL has two installable apps. They are the same secure website, opened in its own window with its own icon, so there is nothing to keep updated and nothing to download from an app store.
+
+- **Admin app** (staff): on the staff sign-in page click **Get the SAMSAL Admin app**, or use **Install app** at the top of any admin page. Android and desktop (Chrome/Edge) show the browser's install prompt. On iPhone/iPad use Safari, tap Share, then **Add to Home Screen**.
+- **Customer app**: customers use **Get the Customer App** in the website footer (or on the portal sign-in page), which opens `/portal/install`.
+
+Notes: both apps need an internet connection; offline they show a "You are offline" notice. Nothing private is stored on the device by the app (pages and documents are never cached), and signing in still requires the same password and authenticator code. Staff should lock their phone and sign out on shared computers. If the apps ever need to appear in the Google Play or Apple App Store, the same apps can be wrapped later; that is a separate step.

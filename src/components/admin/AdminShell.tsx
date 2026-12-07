@@ -9,6 +9,7 @@ import {
   Layers, Zap, Wallet, UserPlus, ClipboardCheck, Bell, LogOut, Menu, X, ChevronDown, UserCircle, ExternalLink, type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import InstallApp from "@/components/InstallApp";
 import { signOut } from "@/app/admin/login/actions";
 import type { NavIcon } from "@/lib/modules";
 
@@ -125,6 +126,7 @@ export function AdminShell({ nav, user, unread = 0, approvals = 0, children }: {
             <ExternalLink aria-hidden="true" size={14} /> View website
           </Link>
           <div className="ml-auto flex items-center gap-3">
+            <InstallApp app="admin" variant="compact" />
             <Link href="/admin/approvals" className="relative rounded p-2 text-navy hover:bg-grey" aria-label={approvals > 0 ? `Approvals, ${approvals} waiting for you` : "Approvals"}>
               <ClipboardCheck aria-hidden="true" size={20} />
               {approvals > 0 && <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-teal px-1 text-[10px] font-bold leading-none text-white">{approvals > 99 ? "99+" : approvals}</span>}

@@ -41,6 +41,8 @@ const nextConfig = {
     return [
       // Security headers on every response, including /admin and the API.
       { source: "/:path*", headers: baseSecurityHeaders() },
+      // The service worker must always be re-checked so an update reaches installed apps promptly.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] },
       // The public site gets the static policy. /admin and /portal get a stricter, nonce-based one from src/middleware.ts.
       { source: "/((?!admin|portal).*)", headers: [{ key: cspHeaderName(reportOnly), value: csp }] },
     ];

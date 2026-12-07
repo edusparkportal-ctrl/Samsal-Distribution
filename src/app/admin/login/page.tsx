@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import LoginForm from "./LoginForm";
 import { Logo } from "@/components/Logo";
+import InstallApp from "@/components/InstallApp";
 import { getSession } from "@/lib/auth/session";
 import { safeNext } from "@/lib/auth/safe-redirect";
 
@@ -38,7 +39,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           {notice && <p role="status" className="mt-5 rounded-md border border-amber/60 bg-amber/10 px-3 py-2 text-sm text-charcoal">{notice}</p>}
           <div className="mt-6"><LoginForm next={safeNext(sp.next)} /></div>
         </div>
-        <p className="mt-6 text-center text-xs text-white/70"><Link href="/" className="underline underline-offset-2">Back to the website</Link></p>
+        <div className="mt-6 text-center text-xs text-white/70"><InstallApp app="admin" variant="link" className="mb-3 block text-sm font-semibold text-amber" /><Link href="/" className="underline underline-offset-2">Back to the website</Link></div>
       </div>
     </main>
   );
