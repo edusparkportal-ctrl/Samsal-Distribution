@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import InstallApp from "@/components/InstallApp";
+import NavProgress from "@/components/NavProgress";
 import { signOut } from "@/app/admin/login/actions";
 import type { NavIcon } from "@/lib/modules";
 
@@ -39,6 +40,7 @@ export function AdminShell({ nav, user, unread = 0, approvals = 0, children }: {
         key={href}
         href={href}
         aria-current={active ? "page" : undefined}
+        onClick={() => setOpen(false)}
         className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${active ? "bg-white/15 font-semibold text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
       >
         {Icon && <Icon aria-hidden="true" size={17} />}
@@ -106,6 +108,7 @@ export function AdminShell({ nav, user, unread = 0, approvals = 0, children }: {
 
   return (
     <div className="min-h-screen bg-grey">
+      <NavProgress />
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden h-dvh w-64 overflow-hidden bg-navy lg:block">{sidebar}</aside>
 
